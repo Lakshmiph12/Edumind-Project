@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block title %}Practice {{ concept.name }} - EduMind AI{% endblock %}
+
+{% block extra_head %}
+{{ super() }}
+<style>
+    #chatWidget {
+        display: none !important;
+    }
+</style>
+<script>
+    window.EDUMIND_DISABLE_CHAT = true;
+    document.addEventListener('DOMContentLoaded', function() {
+        document.body.dataset.chatDisabled = 'true';
+    });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h2>
+                        <i class="fas fa-dumbbell me-2"></i>
+                        Practice: {{ concept.name }}
+                    </h2>
+                    <p class="text-muted">{{ concept.description }}</p>
+                </div>
+                <div>
+                    <a href="{{ url_for('student_subject_detail', subject_id=concept.subject_id) }}" 
+                       class="btn btn-outline-secondary">
+                        <i class="fas fa-arrow-left me-2"></i>
+                        Back to {{ concept.subject.name }}
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div id="practiceInterface" data-concept-id="{{ concept.id }}">
+                <div id="questionContainer">
+                    <div class="text-center py-5">
+                        <div class="spinner-border text-primary mb-3" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p>Loading your first question...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Learning Objectives
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p>{{ concept.learning_objectives }}</p>
+                </div>
+            </div>
+            
+            <div class="card mt-3">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        Hint System
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="small text-muted">
+                        Need help? Click the "Get Hint" button for progressive assistance:
+                    </p>
+                    <ul class="small text-muted">
+                        <li><strong>Hint 1:</strong> Gentle guidance</li>
+                        <li><strong>Hint 2:</strong> More specific help</li>
+                        <li><strong>Hint 3:</strong> Direct assistance</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

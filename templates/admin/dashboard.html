@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-danger text-white">
+                <div class="card-body">
+                    <h2 class="mb-1">
+                        <i class="fas fa-user-shield me-2"></i>
+                        System Administration
+                    </h2>
+                    <p class="mb-0 opacity-75">
+                        Monitor system performance, manage users, and oversee content.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- System Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number" id="totalUsers">{{ total_users }}</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-question-circle"></i>
+                    </div>
+                    <div class="stat-number" id="totalQuestions">{{ total_questions }}</div>
+                    <div class="stat-label">Questions</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-info">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="stat-number" id="totalConcepts">{{ total_concepts }}</div>
+                    <div class="stat-label">Concepts</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-server"></i>
+                    </div>
+                    <div class="stat-number">99.8%</div>
+                    <div class="stat-label">Uptime</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- System Overview -->
+        <div class="col-lg-8">
+            <!-- User Activity -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-line me-2"></i>
+                        User Activity Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>User Type</th>
+                                    <th>Total</th>
+                                    <th>Active Today</th>
+                                    <th>Active This Week</th>
+                                    <th>Growth</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><i class="fas fa-user-graduate text-primary me-2"></i>Students</td>
+                                    <td id="studentsTotal">{{ total_students }}</td>
+                                    <td id="studentsToday">-</td>
+                                    <td id="studentsWeek">-</td>
+                                    <td><span class="badge bg-success">+12%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-chalkboard-teacher text-success me-2"></i>Teachers</td>
+                                    <td id="teachersTotal">{{ total_teachers }}</td>
+                                    <td id="teachersToday">-</td>
+                                    <td id="teachersWeek">-</td>
+                                    <td><span class="badge bg-info">+5%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-users text-warning me-2"></i>Parents</td>
+                                    <td id="parentsTotal">-</td>
+                                    <td id="parentsToday">-</td>
+                                    <td id="parentsWeek">-</td>
+                                    <td><span class="badge bg-success">+8%</span></td>
+                                </tr>
+                                <tr>
+                                    <td><i class="fas fa-user-shield text-danger me-2"></i>Admins</td>
+                                    <td id="adminsTotal">-</td>
+                                    <td id="adminsToday">-</td>
+                                    <td id="adminsWeek">-</td>
+                                    <td><span class="badge bg-secondary">0%</span></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Performance -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tachometer-alt me-2"></i>
+                        System Performance
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <h6>AI Engine Performance</h6>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Question Selection</span>
+                                    <span>98.5%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width: 98.5%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Hint Generation</span>
+                                    <span>96.2%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width: 96.2%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Mastery Tracking</span>
+                                    <span>99.1%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width: 99.1%"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <h6>System Resources</h6>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>CPU Usage</span>
+                                    <span>34%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-info" style="width: 34%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Memory Usage</span>
+                                    <span>67%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-warning" style="width: 67%"></div>
+                                </div>
+                            </div>
+                            <div class="mb-3">
+                                <div class="d-flex justify-content-between">
+                                    <span>Database Size</span>
+                                    <span>23%</span>
+                                </div>
+                                <div class="progress">
+                                    <div class="progress-bar bg-success" style="width: 23%"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent System Events -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-list me-2"></i>
+                        Recent System Events
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="timeline">
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <i class="fas fa-user-plus text-success"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">New user registered</div>
+                                <small class="text-muted">Sarah Chen (Student) - 2 minutes ago</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <i class="fas fa-database text-info"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">Database backup completed</div>
+                                <small class="text-muted">Automated backup - 1 hour ago</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex mb-3">
+                            <div class="me-3">
+                                <i class="fas fa-exclamation-triangle text-warning"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">High memory usage detected</div>
+                                <small class="text-muted">Resolved automatically - 3 hours ago</small>
+                            </div>
+                        </div>
+                        
+                        <div class="d-flex">
+                            <div class="me-3">
+                                <i class="fas fa-question-circle text-primary"></i>
+                            </div>
+                            <div>
+                                <div class="fw-bold">New questions added</div>
+                                <small class="text-muted">15 Math questions by Dr. Wilson - 5 hours ago</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Admin Tools -->
+        <div class="col-lg-4">
+            <!-- Quick Actions -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="addNewUser()">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Add New User
+                        </button>
+                        <button class="btn btn-success" onclick="addContent()">
+                            <i class="fas fa-plus-circle me-2"></i>
+                            Add Content
+                        </button>
+                        <button class="btn btn-info" onclick="exportData()">
+                            <i class="fas fa-download me-2"></i>
+                            Export Data
+                        </button>
+                        <button class="btn btn-warning" onclick="refreshSystemData()">
+                            <i class="fas fa-sync me-2"></i>
+                            Refresh Data
+                        </button>
+                        <button class="btn btn-danger" onclick="backupDatabase()">
+                            <i class="fas fa-database me-2"></i>
+                            Backup Database
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- System Health -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heartbeat me-2"></i>
+                        System Health
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Database</span>
+                        <span class="badge bg-success">Healthy</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>AI Engine</span>
+                        <span class="badge bg-success">Operational</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Web Server</span>
+                        <span class="badge bg-success">Running</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>Backup System</span>
+                        <span class="badge bg-success">Active</span>
+                    </div>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span>Security</span>
+                        <span class="badge bg-warning">Monitoring</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-bell me-2"></i>
+                        System Alerts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Memory Usage:</strong> Approaching 70% capacity. Consider upgrading server resources.
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Update Available:</strong> New AI engine version 2.1.3 is available.
+                    </div>
+                    <div class="alert alert-success">
+                        <i class="fas fa-check-circle me-2"></i>
+                        <strong>Backup Complete:</strong> Daily backup completed successfully at 2:00 AM.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Auto-refresh admin data every 30 seconds
+document.addEventListener('DOMContentLoaded', function() {
+    setInterval(refreshSystemData, 30000);
+});
+
+// Admin Quick Actions
+function addNewUser() {
+    // Redirect to user management page or show modal
+    window.location.href = "{{ url_for('admin_users') }}";
+}
+
+function addContent() {
+    // Redirect to content management page
+    window.location.href = "{{ url_for('admin_content') }}";
+}
+
+function exportData() {
+    // Implement data export functionality
+    fetch('/api/admin/export_data', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.blob())
+    .then(blob => {
+        const url = window.URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.style.display = 'none';
+        a.href = url;
+        a.download = 'edumind_data_export.json';
+        document.body.appendChild(a);
+        a.click();
+        window.URL.revokeObjectURL(url);
+        showAdminNotification('Data exported successfully!', 'success');
+    })
+    .catch(error => {
+        console.error('Export failed:', error);
+        showAdminNotification('Export failed. Please try again.', 'error');
+    });
+}
+
+function refreshSystemData() {
+    // Refresh all admin dashboard data
+    fetch('/api/admin/dashboard_data')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Error refreshing data:', data.error);
+                return;
+            }
+            
+            updateAdminStats(data);
+            showAdminNotification('System data refreshed successfully!', 'success');
+        })
+        .catch(error => {
+            console.error('Error refreshing data:', error);
+            showAdminNotification('Failed to refresh data', 'error');
+        });
+}
+
+function backupDatabase() {
+    if (!confirm('Are you sure you want to create a database backup? This may take a few minutes.')) {
+        return;
+    }
+    
+    fetch('/api/admin/backup_database', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json',
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            showAdminNotification('Database backup completed successfully!', 'success');
+        } else {
+            showAdminNotification('Backup failed: ' + (data.error || 'Unknown error'), 'error');
+        }
+    })
+    .catch(error => {
+        console.error('Backup failed:', error);
+        showAdminNotification('Backup failed. Please try again.', 'error');
+    });
+}
+
+function updateAdminStats(data) {
+    // Update stat cards
+    if (document.getElementById('totalUsers')) {
+        document.getElementById('totalUsers').textContent = data.total_users;
+    }
+    if (document.getElementById('totalQuestions')) {
+        document.getElementById('totalQuestions').textContent = data.total_questions;
+    }
+    if (document.getElementById('totalConcepts')) {
+        document.getElementById('totalConcepts').textContent = data.total_concepts;
+    }
+    
+    // Update user activity table
+    if (data.user_stats) {
+        updateUserActivityTable(data.user_stats);
+    }
+}
+
+function updateUserActivityTable(userStats) {
+    const roles = ['students', 'teachers', 'parents', 'admins'];
+    
+    roles.forEach(role => {
+        const stats = userStats[role] || {};
+        
+        const totalElement = document.getElementById(role + 'Total');
+        const todayElement = document.getElementById(role + 'Today');
+        const weekElement = document.getElementById(role + 'Week');
+        
+        if (totalElement) totalElement.textContent = stats.total || '-';
+        if (todayElement) todayElement.textContent = stats.today || '-';
+        if (weekElement) weekElement.textContent = stats.week || '-';
+    });
+}
+
+function showAdminNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto-remove after 5 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 5000);
+}
+</script>
+{% endblock %}

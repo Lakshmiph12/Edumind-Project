@@ -1,0 +1,147 @@
+{% extends "base.html" %}
+
+{% block title %}Login - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-6 col-lg-5">
+            <div class="card shadow-lg">
+                <div class="card-header text-center">
+                    <h3 class="mb-0">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Login to EduMind AI
+                    </h3>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" action="{{ url_for('login') }}">
+                        <div class="mb-3">
+                            <label for="username" class="form-label">
+                                <i class="fas fa-user me-1"></i>
+                                Username
+                            </label>
+                            <input type="text" class="form-control form-control-lg" id="username" 
+                                   name="username" required placeholder="Enter your username">
+                        </div>
+                        
+                        <div class="mb-4">
+                            <label for="password" class="form-label">
+                                <i class="fas fa-lock me-1"></i>
+                                Password
+                            </label>
+                            <input type="password" class="form-control form-control-lg" id="password" 
+                                   name="password" required placeholder="Enter your password">
+                        </div>
+                        
+                        <div class="d-grid">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="fas fa-sign-in-alt me-2"></i>
+                                Login
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <hr class="my-4">
+                    
+                    <div class="text-center">
+                        <p class="text-muted mb-3">Don't have an account?</p>
+                        <a href="{{ url_for('register') }}" class="btn btn-outline-primary">
+                            <i class="fas fa-user-plus me-2"></i>
+                            Create Account
+                        </a>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Demo Accounts Info -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-info-circle me-2"></i>
+                        Demo Accounts
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <p class="text-muted mb-3">Try the system with these pre-configured accounts:</p>
+                    
+                    <div class="row g-2 text-center">
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <i class="fas fa-user-graduate text-primary mb-1"></i>
+                                <div><strong>Student (Aarav Sharma)</strong></div>
+                                <small class="text-muted">
+                                    student1 / password
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <i class="fas fa-chalkboard-teacher text-success mb-1"></i>
+                                <div><strong>Teacher (Prof. Meera Rao)</strong></div>
+                                <small class="text-muted">
+                                    teacher1 / password
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <i class="fas fa-users text-warning mb-1"></i>
+                                <div><strong>Parent (Neha Sharma)</strong></div>
+                                <small class="text-muted">
+                                    parent1 / password
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="p-2 bg-light rounded">
+                                <i class="fas fa-user-shield text-danger mb-1"></i>
+                                <div><strong>Admin</strong></div>
+                                <small class="text-muted">
+                                    admin / password
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Auto-fill demo credentials when clicking on demo account cards
+document.addEventListener('DOMContentLoaded', function() {
+    const demoCards = document.querySelectorAll('.bg-light.rounded');
+    const usernameInput = document.getElementById('username');
+    const passwordInput = document.getElementById('password');
+    
+    demoCards.forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', function() {
+            const text = this.textContent;
+            if (text.includes('student1')) {
+                usernameInput.value = 'student1';
+                passwordInput.value = 'password';
+            } else if (text.includes('teacher1')) {
+                usernameInput.value = 'teacher1';
+                passwordInput.value = 'password';
+            } else if (text.includes('parent1')) {
+                usernameInput.value = 'parent1';
+                passwordInput.value = 'password';
+            } else if (text.includes('admin')) {
+                usernameInput.value = 'admin';
+                passwordInput.value = 'password';
+            }
+            
+            // Add visual feedback
+            this.style.transform = 'scale(0.95)';
+            setTimeout(() => {
+                this.style.transform = 'scale(1)';
+            }, 150);
+        });
+    });
+});
+</script>
+{% endblock %}

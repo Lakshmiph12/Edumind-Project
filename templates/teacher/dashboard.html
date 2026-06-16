@@ -1,0 +1,249 @@
+{% extends "base.html" %}
+
+{% block title %}Teacher Dashboard - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-success text-white">
+                <div class="card-body">
+                    <h2 class="mb-1">
+                        <i class="fas fa-chalkboard-teacher me-2"></i>
+                        Teacher Dashboard
+                    </h2>
+                    <p class="mb-0 opacity-75">
+                        Monitor your students' progress and get insights into their learning journey.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Statistics -->
+    <div class="row mb-4">
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number" id="teacherTotalStudents">-</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-number" id="teacherActiveStudents">-</div>
+                    <div class="stat-label">Active This Week</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <div class="stat-number" id="teacherNeedAttention">-</div>
+                    <div class="stat-label">Need Attention</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-info">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-number" id="teacherClassAverage">-</div>
+                    <div class="stat-label">Class Average</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Class Progress Overview -->
+        <div class="col-lg-8">
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Class Progress Overview
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Student</th>
+                                    <th>Math</th>
+                                    <th>Science</th>
+                                    <th>English</th>
+                                    <th>Overall</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td><strong>Aarav Sharma</strong></td>
+                                    <td><span class="badge bg-success">95%</span></td>
+                                    <td><span class="badge bg-success">88%</span></td>
+                                    <td><span class="badge bg-success">92%</span></td>
+                                    <td><span class="badge bg-success">92%</span></td>
+                                    <td><i class="fas fa-check-circle text-success"></i> Excellent</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Diya Patel</strong></td>
+                                    <td><span class="badge bg-warning">72%</span></td>
+                                    <td><span class="badge bg-info">78%</span></td>
+                                    <td><span class="badge bg-success">85%</span></td>
+                                    <td><span class="badge bg-warning">78%</span></td>
+                                    <td><i class="fas fa-clock text-warning"></i> Progressing</td>
+                                </tr>
+                                <tr>
+                                    <td><strong>Kabir Iyer</strong></td>
+                                    <td><span class="badge bg-danger">45%</span></td>
+                                    <td><span class="badge bg-warning">62%</span></td>
+                                    <td><span class="badge bg-warning">58%</span></td>
+                                    <td><span class="badge bg-danger">55%</span></td>
+                                    <td><i class="fas fa-exclamation-triangle text-danger"></i> Needs Help</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- AI Insights -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-brain me-2"></i>
+                        AI-Generated Insights
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-lightbulb me-2"></i>
+                        <strong>Recommendation:</strong> Kabir Iyer is struggling with basic addition concepts. 
+                        Consider providing additional practice with manipulatives or visual aids.
+                    </div>
+                    <div class="alert alert-success">
+                        <i class="fas fa-star me-2"></i>
+                        <strong>Success Pattern:</strong> Students who use the hint system show 23% better retention rates.
+                    </div>
+                    <div class="alert alert-warning">
+                        <i class="fas fa-clock me-2"></i>
+                        <strong>Timing Insight:</strong> Most students perform better on math problems in the morning sessions.
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Sidebar -->
+        <div class="col-lg-4">
+            <!-- Recent Activity -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-clock me-2"></i>
+                        Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <i class="fas fa-user-graduate fa-2x text-primary"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Aarav Sharma</div>
+                            <small class="text-muted">Completed Math practice - 15 questions, 93% accuracy</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center mb-3">
+                        <div class="me-3">
+                            <i class="fas fa-user-graduate fa-2x text-warning"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Diya Patel</div>
+                            <small class="text-muted">Struggling with fractions - used 8 hints in last session</small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex align-items-center">
+                        <div class="me-3">
+                            <i class="fas fa-user-graduate fa-2x text-danger"></i>
+                        </div>
+                        <div>
+                            <div class="fw-bold">Kabir Iyer</div>
+                            <small class="text-muted">Hasn't practiced in 3 days - may need encouragement</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- At-Risk Students (live AI signal) -->
+            <div class="card mt-4">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-heartbeat me-2 text-danger"></i>
+                        At-Risk Students
+                    </h5>
+                    <small class="text-muted" id="atRiskMeta"></small>
+                </div>
+                <div class="card-body">
+                    <div id="atRiskStudentsList" class="list-group small">
+                        <div class="text-muted">
+                            <i class="fas fa-spinner fa-spin me-1"></i>
+                            Scanning class mastery and activity...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-tools me-2"></i>
+                        Quick Actions
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('teacher_create_topic') }}" class="btn btn-primary">
+                            <i class="fas fa-plus me-2"></i>
+                            Create New Topic
+                        </a>
+                        <a href="{{ url_for('teacher_create_question') }}" class="btn btn-success">
+                            <i class="fas fa-question-circle me-2"></i>
+                            Create Question
+                        </a>
+                        <a href="{{ url_for('teacher_video_class') }}" class="btn btn-info">
+                            <i class="fas fa-video me-2"></i>
+                            Start Video Class
+                        </a>
+                        <button class="btn btn-warning">
+                            <i class="fas fa-file-export me-2"></i>
+                            Export Progress Report
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,192 @@
+{% extends "base.html" %}
+
+{% block title %}Create Question - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-10">
+            <div class="card">
+                <div class="card-header bg-success text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-question-circle me-2"></i>
+                        Create Custom Question
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('teacher_create_question') }}" id="questionForm">
+                        <div class="mb-3">
+                            <label for="concept_id" class="form-label">Topic/Concept *</label>
+                            <select class="form-select" id="concept_id" name="concept_id" required>
+                                <option value="">Select a topic</option>
+                                {% for concept in concepts %}
+                                <option value="{{ concept.id }}" {% if selected_concept and concept.id == selected_concept.id %}selected{% endif %}>
+                                    {{ concept.name }} ({{ concept.subject.name }})
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="question_text" class="form-label">Question Text *</label>
+                            <textarea class="form-control" id="question_text" name="question_text" rows="3" required 
+                                placeholder="Enter your question here..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="question_type" class="form-label">Question Type *</label>
+                            <select class="form-select" id="question_type" name="question_type" required onchange="toggleQuestionType()">
+                                <option value="multiple_choice">Multiple Choice (MCQ)</option>
+                                <option value="multiple_select">Multiple Select (MSQ)</option>
+                                <option value="fill_blank">Fill in the Blank</option>
+                                <option value="true_false">True/False</option>
+                            </select>
+                        </div>
+                        
+                        <div id="options_section" class="mb-3">
+                            <label class="form-label">Options *</label>
+                            <div id="options_container">
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <div class="input-group-text">
+                                            <input type="radio" name="correct_answer" value="0" id="correct_0" required>
+                                        </div>
+                                        <input type="text" class="form-control option-input" name="option_1" placeholder="Option 1" required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <div class="input-group-text">
+                                            <input type="radio" name="correct_answer" value="1" id="correct_1" required>
+                                        </div>
+                                        <input type="text" class="form-control option-input" name="option_2" placeholder="Option 2" required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <div class="input-group-text">
+                                            <input type="radio" name="correct_answer" value="2" id="correct_2" required>
+                                        </div>
+                                        <input type="text" class="form-control option-input" name="option_3" placeholder="Option 3" required>
+                                    </div>
+                                </div>
+                                <div class="mb-2">
+                                    <div class="input-group">
+                                        <div class="input-group-text">
+                                            <input type="radio" name="correct_answer" value="3" id="correct_3" required>
+                                        </div>
+                                        <input type="text" class="form-control option-input" name="option_4" placeholder="Option 4" required>
+                                    </div>
+                                </div>
+                            </div>
+                            <small class="text-muted">Select the correct answer(s) by clicking the radio buttons or checkboxes</small>
+                        </div>
+                        
+                        <div id="msq_section" class="mb-3" style="display: none;">
+                            <label class="form-label">Correct Answers (Select Multiple) *</label>
+                            <div id="msq_checkboxes">
+                                <!-- Will be populated by JavaScript -->
+                            </div>
+                        </div>
+                        
+                        <div id="single_answer_section" class="mb-3" style="display: none;">
+                            <label for="correct_answer" class="form-label">Correct Answer *</label>
+                            <input type="text" class="form-control" id="correct_answer" name="correct_answer" placeholder="Enter the correct answer">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="difficulty" class="form-label">Difficulty (0.0 - 1.0)</label>
+                            <input type="number" class="form-control" id="difficulty" name="difficulty" 
+                                min="0" max="1" step="0.1" value="0.5">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="explanation" class="form-label">Explanation</label>
+                            <textarea class="form-control" id="explanation" name="explanation" rows="3" 
+                                placeholder="Explain why this is the correct answer..."></textarea>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Hints (Optional)</label>
+                            <input type="text" class="form-control mb-2" name="hint_1" placeholder="Hint 1 (gentle)">
+                            <input type="text" class="form-control mb-2" name="hint_2" placeholder="Hint 2 (moderate)">
+                            <input type="text" class="form-control" name="hint_3" placeholder="Hint 3 (direct)">
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-success">
+                                <i class="fas fa-save me-2"></i>
+                                Create Question
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function toggleQuestionType() {
+    const questionType = document.getElementById('question_type').value;
+    const optionsSection = document.getElementById('options_section');
+    const msqSection = document.getElementById('msq_section');
+    const singleAnswerSection = document.getElementById('single_answer_section');
+    
+    if (questionType === 'multiple_choice') {
+        optionsSection.style.display = 'block';
+        msqSection.style.display = 'none';
+        singleAnswerSection.style.display = 'none';
+        // Change radio buttons
+        document.querySelectorAll('input[name="correct_answer"]').forEach(radio => {
+            radio.type = 'radio';
+            radio.required = true;
+        });
+    } else if (questionType === 'multiple_select') {
+        optionsSection.style.display = 'block';
+        msqSection.style.display = 'block';
+        singleAnswerSection.style.display = 'none';
+        // Change to checkboxes
+        document.querySelectorAll('input[name="correct_answer"]').forEach(radio => {
+            radio.type = 'checkbox';
+            radio.name = 'correct_answers';
+            radio.required = false;
+        });
+        // Populate MSQ checkboxes
+        updateMSQCheckboxes();
+    } else {
+        optionsSection.style.display = 'none';
+        msqSection.style.display = 'none';
+        singleAnswerSection.style.display = 'block';
+    }
+}
+
+function updateMSQCheckboxes() {
+    const container = document.getElementById('msq_checkboxes');
+    const options = document.querySelectorAll('.option-input');
+    container.innerHTML = '';
+    options.forEach((opt, index) => {
+        const div = document.createElement('div');
+        div.className = 'form-check mb-2';
+        div.innerHTML = `
+            <input class="form-check-input" type="checkbox" name="correct_answers" value="${index}" id="msq_${index}">
+            <label class="form-check-label" for="msq_${index}">
+                ${opt.value || `Option ${index + 1}`}
+            </label>
+        `;
+        container.appendChild(div);
+    });
+}
+
+// Update MSQ checkboxes when options change
+document.querySelectorAll('.option-input').forEach(input => {
+    input.addEventListener('input', function() {
+        if (document.getElementById('question_type').value === 'multiple_select') {
+            updateMSQCheckboxes();
+        }
+    });
+});
+</script>
+{% endblock %}
+

@@ -1,0 +1,471 @@
+{% extends "base.html" %}
+
+{% block title %}Video Class - {{ room_name }} - EduMind AI{% endblock %}
+
+{% block extra_head %}
+<!-- Jitsi Meet API -->
+<script src="https://8x8.vc/external_api.js"></script>
+<style>
+    #jitsi-container {
+        width: 100%;
+        height: calc(100vh - 200px);
+        min-height: 600px;
+    }
+    .video-controls {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 5px;
+        margin-bottom: 20px;
+    }
+    .pre-join-settings {
+        background: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    .feature-badge {
+        display: inline-block;
+        padding: 5px 10px;
+        margin: 5px;
+        background: #e3f2fd;
+        border-radius: 15px;
+        font-size: 0.85em;
+    }
+    .meeting-info-panel {
+        position: fixed;
+        top: 80px;
+        right: 20px;
+        width: 300px;
+        background: white;
+        border-radius: 10px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        padding: 15px;
+        z-index: 1000;
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+    }
+    @media (max-width: 768px) {
+        .meeting-info-panel {
+            position: relative;
+            width: 100%;
+            top: 0;
+            right: 0;
+            margin-bottom: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-3">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">
+                        <i class="fas fa-video me-2"></i>
+                        Video Class: {{ room_name }}
+                    </h5>
+                    <div>
+                        <span class="badge bg-light text-dark me-2">
+                            <i class="fas fa-user me-1"></i>
+                            {{ user.first_name }} {{ user.last_name }}
+                        </span>
+                        <span class="badge bg-{% if role == 'teacher' %}success{% else %}info{% endif %}">
+                            {% if role == 'teacher' %}
+                                <i class="fas fa-chalkboard-teacher me-1"></i> Teacher
+                            {% else %}
+                                <i class="fas fa-user-graduate me-1"></i> Student
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <!-- Pre-join Settings -->
+                    <div id="preJoinSettings" class="pre-join-settings">
+                        <h5><i class="fas fa-cog me-2"></i>Pre-join Settings</h5>
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Audio</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="preJoinAudio" checked>
+                                    <label class="form-check-label" for="preJoinAudio">Join with microphone</label>
+                                </div>
+                            </div>
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Video</label>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" id="preJoinVideo" checked>
+                                    <label class="form-check-label" for="preJoinVideo">Join with camera</label>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="d-grid">
+                            <button class="btn btn-primary" onclick="joinMeeting()">
+                                <i class="fas fa-video me-2"></i>Join Meeting
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Meeting Info Panel (shown after joining) -->
+                    <div id="meetingInfoPanel" class="meeting-info-panel" style="display: none;">
+                        <div class="d-flex justify-content-between align-items-center mb-3">
+                            <h6 class="mb-0"><i class="fas fa-info-circle me-2"></i>Meeting Info</h6>
+                            <button class="btn btn-sm btn-outline-secondary" onclick="toggleMeetingInfo()">
+                                <i class="fas fa-times"></i>
+                            </button>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Room:</strong> <code id="roomNameDisplay">{{ room_name }}</code>
+                            <button class="btn btn-sm btn-outline-primary ms-2" onclick="copyRoomLink()">
+                                <i class="fas fa-copy"></i> Copy Link
+                            </button>
+                        </div>
+                        <div class="mb-3">
+                            <strong>Participants:</strong> <span id="participantCount">0</span>
+                        </div>
+                        {% if role == 'teacher' %}
+                        <div class="mb-3">
+                            <h6>Teacher Controls</h6>
+                            <div class="d-grid gap-2">
+                                <button class="btn btn-sm btn-warning" onclick="muteAll()">
+                                    <i class="fas fa-volume-mute me-1"></i> Mute All
+                                </button>
+                                <button class="btn btn-sm btn-info" onclick="toggleLockRoom()">
+                                    <i class="fas fa-lock me-1"></i> <span id="lockStatus">Lock Room</span>
+                                </button>
+                                <button class="btn btn-sm btn-success" onclick="startRecording()">
+                                    <i class="fas fa-record-vinyl me-1"></i> Start Recording
+                                </button>
+                                <button class="btn btn-sm btn-secondary" onclick="toggleWaitingRoom()">
+                                    <i class="fas fa-door-open me-1"></i> <span id="waitingRoomStatus">Enable Waiting Room</span>
+                                </button>
+                            </div>
+                        </div>
+                        {% endif %}
+                        <div class="mb-3">
+                            <h6>Available Features</h6>
+                            <div>
+                                <span class="feature-badge"><i class="fas fa-desktop me-1"></i> Screen Share</span>
+                                <span class="feature-badge"><i class="fas fa-comments me-1"></i> Chat</span>
+                                <span class="feature-badge"><i class="fas fa-hand-paper me-1"></i> Raise Hand</span>
+                                <span class="feature-badge"><i class="fas fa-poll me-1"></i> Polls</span>
+                                <span class="feature-badge"><i class="fas fa-chalkboard me-1"></i> Whiteboard</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="video-controls" id="videoControls" style="display: none;">
+                        <div class="row align-items-center">
+                            <div class="col-md-6">
+                                <strong>Room:</strong> <code>{{ room_name }}</code>
+                                <br>
+                                <small class="text-muted">Share this room name with others to join</small>
+                            </div>
+                            <div class="col-md-6 text-end">
+                                <button class="btn btn-sm btn-outline-info me-2" onclick="toggleMeetingInfo()">
+                                    <i class="fas fa-info-circle me-1"></i> Info
+                                </button>
+                                <a href="{% if role == 'teacher' %}{{ url_for('teacher_dashboard') }}{% else %}{{ url_for('student_dashboard') }}{% endif %}" 
+                                   class="btn btn-danger" onclick="leaveMeeting()">
+                                    <i class="fas fa-sign-out-alt me-2"></i>
+                                    Leave Class
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div id="jitsi-container" style="display: none;"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let api = null;
+    let isRoomLocked = false;
+    let isWaitingRoomEnabled = false;
+    let isRecording = false;
+    let participantCount = 0;
+    
+    const domain = 'meet.jit.si';
+    const roomName = '{{ room_name }}';
+    
+    function joinMeeting() {
+        const startWithAudio = document.getElementById('preJoinAudio').checked;
+        const startWithVideo = document.getElementById('preJoinVideo').checked;
+        
+        // Hide pre-join settings
+        document.getElementById('preJoinSettings').style.display = 'none';
+        document.getElementById('videoControls').style.display = 'block';
+        document.getElementById('jitsi-container').style.display = 'block';
+        
+        const options = {
+            roomName: roomName,
+            width: '100%',
+            height: '100%',
+            parentNode: document.querySelector('#jitsi-container'),
+            configOverwrite: {
+                startWithAudioMuted: !startWithAudio,
+                startWithVideoMuted: !startWithVideo,
+                enableWelcomePage: false,
+                enableClosePage: false,
+                enablePrejoinPage: false,
+                enableNoAudioDetection: true,
+                enableNoisyMicDetection: true,
+                enableLayerSuspension: true,
+                enableRemb: true,
+                enableTcc: true,
+                disableThirdPartyRequests: false,
+                enableInsecureRoomNameWarning: false,
+                // Advanced features
+                enableRecording: true,
+                fileRecordingsEnabled: true,
+                liveStreamingEnabled: true,
+                transcribingEnabled: true,
+                // Breakout rooms
+                breakoutRooms: {
+                    hideAddRoomButton: false,
+                    hideAutoAssignButton: false,
+                    hideJoinRoomButton: false
+                },
+                // Polls
+                polls: {
+                    enabled: true
+                },
+                // Whiteboard
+                etherpad: {
+                    enabled: true
+                },
+                // Waiting room
+                enableLobbyChat: true,
+                // Screen sharing
+                desktopSharingChromeExtId: null,
+                desktopSharingChromeSources: ['screen', 'window', 'tab'],
+                // Chat
+                disablePrivateMessages: false,
+                // Security
+                requireDisplayName: true,
+                enableDisplayNameInStats: false,
+                enableEmailInStats: false,
+            },
+            interfaceConfigOverwrite: {
+                TOOLBAR_BUTTONS: [
+                    'microphone', 'camera', 'closedcaptions', 'desktop', 'fullscreen',
+                    'fodeviceselection', 'hangup', 'chat', 'recording',
+                    'livestreaming', 'settings', 'raisehand', 'videoquality', 'filmstrip',
+                    'invite', 'feedback', 'stats', 'shortcuts', 'tileview', 
+                    'videobackgroundblur', 'download', 'help', 'mute-everyone', 
+                    'security', 'toggle-camera', 'select-background', 'shareaudio',
+                    'whiteboard', 'poll', 'breakout-rooms', 'settings', 'moreactions'
+                ],
+                SETTINGS_SECTIONS: ['devices', 'language', 'moderator', 'profile', 'calendar'],
+                DEFAULT_BACKGROUND: '#474747',
+                DISABLE_DOMINANT_SPEAKER_INDICATOR: false,
+                DISABLE_FOCUS_INDICATOR: false,
+                DISABLE_JOIN_LEAVE_NOTIFICATIONS: false,
+                DISABLE_PRESENCE_STATUS: false,
+                DISABLE_RINGING: false,
+                DISABLE_TRANSCRIPTION_SUBTITLES: false,
+                DISABLE_VIDEO_BACKGROUND: false,
+                HIDE_INVITE_MORE_HEADER: false,
+                INITIAL_TOOLBAR_TIMEOUT: 20000,
+                TOOLBAR_TIMEOUT: 4000,
+                TOOLBAR_ALWAYS_VISIBLE: false,
+                SHOW_BRAND_WATERMARK: false,
+                SHOW_JITSI_WATERMARK: false,
+                SHOW_POWERED_BY: false,
+                SHOW_PROMOTIONAL_CLOSE_PAGE: false,
+                SHOW_WATERMARK_FOR_GUESTS: false,
+                SUPPORT_URL: '',
+                CONNECTION_INDICATOR_AUTO_HIDE_ENABLED: true,
+                CONNECTION_INDICATOR_AUTO_HIDE_TIMEOUT: 5000,
+                VIDEO_LAYOUT_FIT: 'both',
+                SHOW_CHROME_EXTENSION_BANNER: false,
+            },
+            userInfo: {
+                displayName: '{{ user.first_name }} {{ user.last_name }}',
+                email: '{{ user.email }}'
+            }
+        };
+        
+        // Add moderator options for teachers
+        {% if role == 'teacher' %}
+        options.configOverwrite = {
+            ...options.configOverwrite,
+            defaultLanguage: 'en',
+            enableLayerSuspension: true,
+            // Teacher gets moderator privileges
+            channelLastN: -1,
+            startAudioOnly: false,
+            startVideoMuted: false,
+            startAudioMuted: !startWithAudio,
+        };
+        {% endif %}
+        
+        api = new JitsiMeetExternalAPI(domain, options);
+        
+        // Event listeners
+        api.addEventListener('participantJoined', (participant) => {
+            console.log('Participant joined:', participant);
+            participantCount++;
+            updateParticipantCount();
+            showNotification(`${participant.displayName || 'Someone'} joined the meeting`);
+        });
+        
+        api.addEventListener('participantLeft', (participant) => {
+            console.log('Participant left:', participant);
+            participantCount = Math.max(0, participantCount - 1);
+            updateParticipantCount();
+            showNotification(`${participant.displayName || 'Someone'} left the meeting`);
+        });
+        
+        api.addEventListener('videoConferenceJoined', () => {
+            console.log('Video conference joined');
+            participantCount = 1;
+            updateParticipantCount();
+            document.getElementById('meetingInfoPanel').style.display = 'block';
+            
+            {% if role == 'teacher' %}
+            // Teacher gets moderator role automatically
+            api.executeCommand('toggleLobby', false);
+            showNotification('You are the moderator. You can control the meeting.');
+            {% endif %}
+        });
+        
+        api.addEventListener('videoConferenceLeft', () => {
+            console.log('Video conference left');
+            leaveMeeting();
+        });
+        
+        api.addEventListener('readyToClose', () => {
+            leaveMeeting();
+        });
+        
+        api.addEventListener('recordingStatusChanged', (status) => {
+            isRecording = status.on;
+            showNotification(`Recording ${isRecording ? 'started' : 'stopped'}`);
+        });
+        
+        api.addEventListener('raiseHandUpdated', (event) => {
+            if (event.raisedHand) {
+                showNotification(`${event.displayName} raised their hand`);
+            }
+        });
+        
+        api.addEventListener('chatToggled', (event) => {
+            console.log('Chat toggled:', event);
+        });
+        
+        api.addEventListener('screenSharingStatusChanged', (event) => {
+            showNotification(`Screen sharing ${event.on ? 'started' : 'stopped'}`);
+        });
+    }
+    
+    function updateParticipantCount() {
+        const countElement = document.getElementById('participantCount');
+        if (countElement) {
+            countElement.textContent = participantCount;
+        }
+    }
+    
+    function toggleMeetingInfo() {
+        const panel = document.getElementById('meetingInfoPanel');
+        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+    }
+    
+    function copyRoomLink() {
+        const roomLink = window.location.href;
+        navigator.clipboard.writeText(roomLink).then(() => {
+            showNotification('Room link copied to clipboard!', 'success');
+        }).catch(() => {
+            // Fallback for older browsers
+            const textArea = document.createElement('textarea');
+            textArea.value = roomLink;
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showNotification('Room link copied to clipboard!', 'success');
+        });
+    }
+    
+    {% if role == 'teacher' %}
+    function muteAll() {
+        if (api) {
+            api.executeCommand('muteEveryone');
+            showNotification('All participants muted', 'info');
+        }
+    }
+    
+    function toggleLockRoom() {
+        if (api) {
+            isRoomLocked = !isRoomLocked;
+            api.executeCommand('toggleLobby', isRoomLocked);
+            document.getElementById('lockStatus').textContent = isRoomLocked ? 'Unlock Room' : 'Lock Room';
+            showNotification(`Room ${isRoomLocked ? 'locked' : 'unlocked'}`, 'info');
+        }
+    }
+    
+    function startRecording() {
+        if (api) {
+            if (!isRecording) {
+                api.executeCommand('startRecording', 'file');
+                isRecording = true;
+                showNotification('Recording started', 'success');
+            } else {
+                api.executeCommand('stopRecording', 'file');
+                isRecording = false;
+                showNotification('Recording stopped', 'info');
+            }
+        }
+    }
+    
+    function toggleWaitingRoom() {
+        if (api) {
+            isWaitingRoomEnabled = !isWaitingRoomEnabled;
+            api.executeCommand('toggleLobby', isWaitingRoomEnabled);
+            document.getElementById('waitingRoomStatus').textContent = 
+                isWaitingRoomEnabled ? 'Disable Waiting Room' : 'Enable Waiting Room';
+            showNotification(`Waiting room ${isWaitingRoomEnabled ? 'enabled' : 'disabled'}`, 'info');
+        }
+    }
+    {% endif %}
+    
+    function leaveMeeting() {
+        if (api) {
+            api.dispose();
+        }
+        window.location.href = '{% if role == "teacher" %}{{ url_for("teacher_dashboard") }}{% else %}{{ url_for("student_dashboard") }}{% endif %}';
+    }
+    
+    function showNotification(message, type = 'info') {
+        const notification = document.createElement('div');
+        notification.className = `alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : 'info'} alert-dismissible fade show position-fixed`;
+        notification.style.cssText = 'top: 20px; right: 20px; z-index: 10000; min-width: 300px; max-width: 400px;';
+        notification.innerHTML = `
+            ${message}
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        `;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            if (notification.parentNode) {
+                notification.remove();
+            }
+        }, 5000);
+    }
+    
+    // Auto-join if pre-join is skipped (for direct links)
+    window.addEventListener('load', () => {
+        // Check if user wants to skip pre-join (can be added as URL parameter)
+        const urlParams = new URLSearchParams(window.location.search);
+        if (urlParams.get('autoJoin') === 'true') {
+            joinMeeting();
+        }
+    });
+</script>
+{% endblock %}
+

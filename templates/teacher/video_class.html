@@ -1,0 +1,100 @@
+{% extends "base.html" %}
+
+{% block title %}Start Video Class - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header bg-info text-white">
+                    <h4 class="mb-0">
+                        <i class="fas fa-video me-2"></i>
+                        Start Live Video Class
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <form method="POST" action="{{ url_for('teacher_video_class') }}">
+                        <div class="mb-3">
+                            <label for="class_name" class="form-label">Class Name</label>
+                            <input type="text" class="form-control" id="class_name" name="class_name" 
+                                value="Live Class" placeholder="Enter class name">
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label for="room_name" class="form-label">Room Name (Optional)</label>
+                            <input type="text" class="form-control" id="room_name" name="room_name" 
+                                placeholder="Leave blank to auto-generate">
+                            <small class="text-muted">Share this room name with students to join the class</small>
+                        </div>
+                        
+                        <div class="mb-3">
+                            <label class="form-label">Meeting Settings</label>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="requirePassword" name="require_password">
+                                <label class="form-check-label" for="requirePassword">
+                                    Require password to join
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="enableWaitingRoom" name="enable_waiting_room" checked>
+                                <label class="form-check-label" for="enableWaitingRoom">
+                                    Enable waiting room (admit participants manually)
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="enableRecording" name="enable_recording">
+                                <label class="form-check-label" for="enableRecording">
+                                    Allow recording
+                                </label>
+                            </div>
+                            <div class="form-check">
+                                <input class="form-check-input" type="checkbox" id="muteOnJoin" name="mute_on_join">
+                                <label class="form-check-label" for="muteOnJoin">
+                                    Mute all participants on join
+                                </label>
+                            </div>
+                        </div>
+                        
+                        <div class="mb-3" id="passwordSection" style="display: none;">
+                            <label for="room_password" class="form-label">Room Password</label>
+                            <input type="password" class="form-control" id="room_password" name="room_password" 
+                                placeholder="Enter password for the room">
+                        </div>
+                        
+                        <div class="alert alert-info">
+                            <i class="fas fa-info-circle me-2"></i>
+                            <strong>Advanced Features Available:</strong>
+                            <ul class="mb-0 mt-2">
+                                <li><i class="fas fa-desktop me-1"></i> Screen sharing for presentations</li>
+                                <li><i class="fas fa-comments me-1"></i> Real-time chat with participants</li>
+                                <li><i class="fas fa-hand-paper me-1"></i> Hand raising for questions</li>
+                                <li><i class="fas fa-poll me-1"></i> Interactive polls and quizzes</li>
+                                <li><i class="fas fa-chalkboard me-1"></i> Collaborative whiteboard</li>
+                                <li><i class="fas fa-users me-1"></i> Breakout rooms for group work</li>
+                                <li><i class="fas fa-record-vinyl me-1"></i> Record sessions for later review</li>
+                                <li><i class="fas fa-lock me-1"></i> Lock room and manage participants</li>
+                            </ul>
+                        </div>
+                        
+                        <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                            <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-info">
+                                <i class="fas fa-video me-2"></i>
+                                Start Class
+                            </button>
+                        </div>
+                    </form>
+                    
+                    <script>
+                        document.getElementById('requirePassword').addEventListener('change', function() {
+                            document.getElementById('passwordSection').style.display = this.checked ? 'block' : 'none';
+                        });
+                    </script>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

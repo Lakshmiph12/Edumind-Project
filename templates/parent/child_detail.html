@@ -1,0 +1,324 @@
+{% extends "base.html" %}
+
+{% block title %}{{ child.first_name }}'s Progress - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="text-gradient">
+                        <i class="fas fa-child me-2"></i>
+                        {{ child.first_name }}'s Learning Progress
+                    </h1>
+                    <p class="lead text-muted">Track your child's educational journey</p>
+                </div>
+                <a href="{{ url_for('parent_dashboard') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Child Overview Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="stat-number">{{ data.overall_stats.total_concepts }}</div>
+                    <div class="stat-label">Concepts Studied</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-number">{{ data.overall_stats.mastered_concepts }}</div>
+                    <div class="stat-label">Mastered</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-info">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-number">{{ "%.0f"|format(data.overall_stats.mastery_percentage) }}%</div>
+                    <div class="stat-label">Overall Progress</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-number">{{ data.weekly_stats.time_spent_minutes }}</div>
+                    <div class="stat-label">Minutes This Week</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Progress Charts -->
+        <div class="col-lg-8">
+            <!-- Subject Progress -->
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-chart-pie me-2"></i>Progress by Subject</h4>
+                </div>
+                <div class="card-body">
+                    {% for subject, mastery in data.subject_mastery.items() %}
+                    <div class="mb-4">
+                        <div class="d-flex justify-content-between align-items-center mb-2">
+                            <h5 class="mb-0">{{ subject }}</h5>
+                            <span class="badge 
+                                {% if mastery >= 0.8 %}bg-success
+                                {% elif mastery >= 0.6 %}bg-info
+                                {% elif mastery >= 0.4 %}bg-warning
+                                {% else %}bg-danger{% endif %}">
+                                {{ "%.0f"|format(mastery * 100) }}%
+                            </span>
+                        </div>
+                        <div class="progress progress-lg">
+                            <div class="progress-bar 
+                                {% if mastery >= 0.8 %}bg-success
+                                {% elif mastery >= 0.6 %}bg-info
+                                {% elif mastery >= 0.4 %}bg-warning
+                                {% else %}bg-danger{% endif %}" 
+                                style="width: {{ mastery * 100 }}%">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            {% if mastery >= 0.8 %}
+                                Excellent progress! {{ child.first_name }} is doing great in {{ subject }}.
+                            {% elif mastery >= 0.6 %}
+                                Good progress in {{ subject }}. Keep up the good work!
+                            {% elif mastery >= 0.4 %}
+                                {{ child.first_name }} is making steady progress in {{ subject }}.
+                            {% else %}
+                                {{ subject }} might need some extra attention and practice.
+                            {% endif %}
+                        </small>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-history me-2"></i>Recent Learning Activity</h4>
+                </div>
+                <div class="card-body">
+                    {% if data.recent_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date & Time</th>
+                                    <th>Activity Type</th>
+                                    <th>Questions</th>
+                                    <th>Success Rate</th>
+                                    <th>Time Spent</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in data.recent_sessions %}
+                                <tr>
+                                    <td>
+                                        {% if session.start_time %}
+                                        {{ session.start_time.strftime('%m/%d %H:%M') }}
+                                        {% else %}
+                                        N/A
+                                        {% endif %}
+                                    </td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if session.session_type == 'practice' %}bg-primary
+                                            {% elif session.session_type == 'assessment' %}bg-warning
+                                            {% else %}bg-info{% endif %}">
+                                            {{ session.session_type.title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ session.questions_attempted }}</td>
+                                    <td>
+                                        {% set accuracy = session.calculate_accuracy() %}
+                                        <div class="d-flex align-items-center">
+                                            <span class="{% if accuracy >= 80 %}text-success{% elif accuracy >= 60 %}text-warning{% else %}text-danger{% endif %} me-2">
+                                                {{ "%.0f"|format(accuracy) }}%
+                                            </span>
+                                            {% if accuracy >= 80 %}
+                                                <i class="fas fa-smile text-success"></i>
+                                            {% elif accuracy >= 60 %}
+                                                <i class="fas fa-meh text-warning"></i>
+                                            {% else %}
+                                                <i class="fas fa-frown text-danger"></i>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>{{ session.get_duration_minutes() }} min</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-calendar-alt fa-3x mb-3"></i>
+                        <p>No recent activity to show</p>
+                        <small>Encourage {{ child.first_name }} to start practicing!</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Child Info & Achievements -->
+        <div class="col-lg-4">
+            <!-- Child Profile -->
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user me-2"></i>{{ child.first_name }}'s Profile</h5>
+                </div>
+                <div class="card-body text-center">
+                    <div class="mb-3">
+                        <i class="fas fa-user-circle fa-5x text-primary"></i>
+                    </div>
+                    <h5>{{ child.first_name }} {{ child.last_name }}</h5>
+                    <p class="text-muted">{{ child.username }}</p>
+                    <div class="row text-center mt-3">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h6 class="text-primary">{{ data.weekly_stats.questions_attempted }}</h6>
+                                <small class="text-muted">Questions This Week</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h6 class="text-success">{{ "%.0f"|format(data.weekly_stats.accuracy_percentage) }}%</h6>
+                            <small class="text-muted">Weekly Accuracy</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            {% if data.achievements %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-medal me-2"></i>Recent Achievements</h5>
+                </div>
+                <div class="card-body">
+                    {% for student_achievement in data.achievements[:6] %}
+                    <div class="achievement-badge mb-2">
+                        <i class="{{ student_achievement.achievement.badge_icon }}"></i>
+                        {{ student_achievement.achievement.name }}
+                    </div>
+                    {% endfor %}
+                    {% if data.achievements|length > 6 %}
+                    <small class="text-muted">And {{ data.achievements|length - 6 }} more achievements!</small>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Parent Tips -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-lightbulb me-2"></i>Tips for Parents</h5>
+                </div>
+                <div class="card-body">
+                    {% set overall_mastery = data.overall_stats.mastery_percentage %}
+                    {% if overall_mastery >= 80 %}
+                    <div class="alert alert-success">
+                        <i class="fas fa-star me-2"></i>
+                        <strong>Excellent!</strong> {{ child.first_name }} is doing wonderfully. Keep encouraging their curiosity!
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Celebrate their achievements</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Introduce new challenges</li>
+                        <li class="mb-2"><i class="fas fa-check text-success me-2"></i>Maintain regular practice</li>
+                    </ul>
+                    {% elif overall_mastery >= 60 %}
+                    <div class="alert alert-info">
+                        <i class="fas fa-thumbs-up me-2"></i>
+                        <strong>Good Progress!</strong> {{ child.first_name }} is on the right track.
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-info me-2"></i>Encourage daily practice</li>
+                        <li class="mb-2"><i class="fas fa-check text-info me-2"></i>Review difficult concepts together</li>
+                        <li class="mb-2"><i class="fas fa-check text-info me-2"></i>Praise effort over results</li>
+                    </ul>
+                    {% else %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-hand-holding-heart me-2"></i>
+                        <strong>Needs Support:</strong> {{ child.first_name }} could use some extra help.
+                    </div>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>Set up regular study time</li>
+                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>Work through problems together</li>
+                        <li class="mb-2"><i class="fas fa-check text-warning me-2"></i>Consider additional resources</li>
+                    </ul>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Study Schedule Suggestion -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-calendar-check me-2"></i>Recommended Schedule</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Daily Practice:</strong>
+                        <div class="text-muted">
+                            {% if data.weekly_stats.time_spent_minutes < 60 %}
+                            15-20 minutes per day
+                            {% elif data.weekly_stats.time_spent_minutes < 120 %}
+                            20-30 minutes per day
+                            {% else %}
+                            Keep up the current pace!
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Best Time:</strong>
+                        <div class="text-muted">After school or before dinner</div>
+                    </div>
+                    <div class="mb-3">
+                        <strong>Focus Areas:</strong>
+                        <div class="text-muted">
+                            {% if data.subject_mastery %}
+                            {% set lowest_subject = data.subject_mastery|dictsort(false, 'value')|first %}
+                            {{ lowest_subject[0] }} needs attention
+                            {% else %}
+                            Start with basic concepts
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Add any parent-specific JavaScript here
+    console.log('Child detail page loaded for parent view');
+});
+</script>
+{% endblock %}
+

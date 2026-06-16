@@ -1,0 +1,500 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container-fluid" data-user-id="{{ current_user.id }}">
+    <!-- Welcome Header -->
+    <div class="row mb-4">
+        <div class="col-12">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-body">
+                    <div class="row align-items-center">
+                        <div class="col-md-8">
+                            <h2 class="mb-1">
+                                <i class="fas fa-user-graduate me-2"></i>
+                                Welcome back, {{ current_user.first_name }}!
+                            </h2>
+                            <p class="mb-0 opacity-75">
+                                Ready to continue your learning journey? Let's see how you're doing today.
+                            </p>
+                        </div>
+                        <div class="col-md-4 text-end">
+                            <div class="d-flex justify-content-end">
+                                <a href="{{ url_for('student_subjects') }}" class="btn btn-light me-2">
+                                    <i class="fas fa-book me-1"></i>
+                                    Browse Subjects
+                                </a>
+                                <a href="{{ url_for('explainability') }}" class="btn btn-outline-light">
+                                    <i class="fas fa-eye me-1"></i>
+                                    AI Decisions
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Statistics Cards -->
+    <div class="row mb-4">
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="stat-number" id="totalConcepts">
+                        {{ data.overall_stats.total_concepts }}
+                    </div>
+                    <div class="stat-label">Total Concepts</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-number" id="masteredConcepts">
+                        {{ data.overall_stats.mastered_concepts }}
+                    </div>
+                    <div class="stat-label">Mastered</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-info">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-number" id="masteryPercentage">
+                        {{ "%.0f"|format(data.overall_stats.mastery_percentage) }}%
+                    </div>
+                    <div class="stat-label">Mastery Rate</div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-3 col-sm-6 mb-3">
+            <div class="card stat-card h-100">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-number" id="weeklyTime">
+                        {{ data.weekly_stats.time_spent_minutes }}m
+                    </div>
+                    <div class="stat-label">This Week</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Left Column -->
+        <div class="col-lg-8">
+            <!-- Subject Progress -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-chart-bar me-2"></i>
+                        Subject Progress
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for subject, mastery in data.subject_mastery.items() %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between align-items-center mb-1">
+                            <span class="fw-bold">{{ subject }}</span>
+                            <span class="text-muted">{{ "%.0f"|format(mastery * 100) }}%</span>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar" role="progressbar" 
+                                 style="width: {{ mastery * 100 }}%" 
+                                 data-width="{{ mastery * 100 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Learning Path -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-route me-2"></i>
+                        Recommended Learning Path
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="learning-path">
+                        {% for progress in data.progress_records[:5] %}
+                        <div class="learning-path-item 
+                                    {% if progress.mastery_achieved %}completed
+                                    {% elif progress.mastery_probability > 0.5 %}current
+                                    {% endif %}">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <div>
+                                    <h6 class="mb-1">{{ progress.concept.name }}</h6>
+                                    <p class="text-muted mb-0">{{ progress.concept.description }}</p>
+                                </div>
+                                <div class="text-end">
+                                    <div class="mastery-indicator 
+                                                {% if progress.mastery_achieved %}mastery-mastered
+                                                {% elif progress.mastery_probability > 0.7 %}mastery-practiced
+                                                {% elif progress.mastery_probability > 0.3 %}mastery-learning
+                                                {% else %}mastery-not-started
+                                                {% endif %}">
+                                    </div>
+                                    <small class="text-muted">
+                                        {{ "%.0f"|format(progress.mastery_probability * 100) }}%
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    
+                    <div class="text-center mt-3">
+                        <a href="{{ url_for('student_subjects') }}" class="btn btn-primary">
+                            <i class="fas fa-play me-2"></i>
+                            Continue Learning
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Activity -->
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-history me-2"></i>
+                        Recent Activity
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if data.recent_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Subject</th>
+                                    <th>Questions</th>
+                                    <th>Accuracy</th>
+                                    <th>Duration</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in data.recent_sessions[:5] %}
+                                <tr>
+                                    <td>{{ session.start_time.strftime('%m/%d') }}</td>
+                                    <td>
+                                        <span class="badge bg-primary">
+                                            {{ session.subject.name if session.subject else 'Mixed' }}
+                                        </span>
+                                    </td>
+                                    <td>{{ session.questions_attempted }}</td>
+                                    <td>
+                                        <span class="badge 
+                                                     {% if session.calculate_accuracy() >= 80 %}bg-success
+                                                     {% elif session.calculate_accuracy() >= 60 %}bg-warning
+                                                     {% else %}bg-danger
+                                                     {% endif %}">
+                                            {{ "%.0f"|format(session.calculate_accuracy()) }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ session.get_duration_minutes() }}m</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center py-4">
+                        <i class="fas fa-clock fa-3x text-muted mb-3"></i>
+                        <p class="text-muted">No recent activity. Start practicing to see your progress here!</p>
+                        <a href="{{ url_for('student_subjects') }}" class="btn btn-primary">
+                            <i class="fas fa-play me-2"></i>
+                            Start Learning
+                        </a>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Right Column -->
+        <div class="col-lg-4">
+            <!-- Weekly Stats -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-calendar-week me-2"></i>
+                        This Week
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6 mb-3">
+                            <div class="stat-number text-primary" id="weeklyQuestions">
+                                {{ data.weekly_stats.questions_attempted }}
+                            </div>
+                            <div class="stat-label">Questions</div>
+                        </div>
+                        <div class="col-6 mb-3">
+                            <div class="stat-number text-success" id="weeklyCorrect">
+                                {{ data.weekly_stats.questions_correct }}
+                            </div>
+                            <div class="stat-label">Correct</div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center">
+                        <div class="stat-number text-info" id="weeklyAccuracy">
+                            {{ "%.0f"|format(data.weekly_stats.accuracy_percentage) }}%
+                        </div>
+                        <div class="stat-label">Accuracy</div>
+                    </div>
+                    
+                    <!-- Weekly Activity Chart -->
+                    <div class="mt-3">
+                        <canvas id="activityChart" height="150"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-trophy me-2"></i>
+                        Recent Achievements
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% if data.achievements %}
+                    <div class="achievement-list">
+                        {% for student_achievement in data.achievements[:3] %}
+                        <div class="achievement-badge mb-2 clickable" 
+                             onclick="showAchievementDetails({{ student_achievement.achievement.id }}, '{{ student_achievement.achievement.name }}', '{{ student_achievement.achievement.description }}', '{{ student_achievement.earned_date.strftime('%B %d, %Y') }}', {{ student_achievement.achievement.points }})">
+                            <i class="{{ student_achievement.achievement.badge_icon }}" 
+                               style="color: {{ student_achievement.achievement.badge_color }}"></i>
+                            <span class="ms-2">{{ student_achievement.achievement.name }}</span>
+                            <small class="text-muted ms-2">({{ student_achievement.achievement.points }} pts)</small>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% if data.achievements|length > 3 %}
+                    <div class="text-center mt-3">
+                        <button class="btn btn-outline-primary btn-sm" onclick="showAllAchievements()">
+                            <i class="fas fa-trophy me-1"></i>
+                            View All {{ data.achievements|length }} Achievements
+                        </button>
+                    </div>
+                    {% endif %}
+                    {% else %}
+                    <div class="text-center py-3">
+                        <i class="fas fa-medal fa-2x text-muted mb-2"></i>
+                        <p class="text-muted mb-0">No achievements yet. Keep practicing to earn your first badge!</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Learning Habit & Streak -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-fire me-2 text-danger"></i>
+                        Your Learning Habit
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center mb-3">
+                        <div class="col-6">
+                            <div class="stat-number text-danger" id="streakValue">0</div>
+                            <div class="stat-label">Day Streak</div>
+                        </div>
+                        <div class="col-6">
+                            <div class="stat-number text-primary" id="todayQuestionsValue">0/0</div>
+                            <div class="stat-label">Today’s Goal</div>
+                        </div>
+                    </div>
+                    <p class="text-muted small mb-2" id="habitMessage">
+                        Keep a streak going by answering a few questions every day. Small, consistent practice beats cramming.
+                    </p>
+                    <div class="mt-3">
+                        <h6 class="mb-2">Last 7 days</h6>
+                        <ul class="list-unstyled mb-0" id="weeklyHabitList">
+                            <!-- Filled dynamically -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Smart Recommendations -->
+            <div class="card mb-4">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-lightbulb me-2 text-warning"></i>
+                        Smart Recommendations
+                    </h5>
+                </div>
+                <div class="card-body" id="recommendationsContainer">
+                    <div class="text-muted small" id="recommendationsLoading">
+                        <i class="fas fa-spinner fa-spin me-1"></i>
+                        Analyzing your recent activity...
+                    </div>
+                    <div id="recommendationsList" class="mt-2">
+                        <!-- Filled dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Concepts Needing Review -->
+            {% if data.review_concepts %}
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-redo me-2"></i>
+                        Review Recommended
+                    </h5>
+                </div>
+                <div class="card-body">
+                    {% for concept in data.review_concepts[:3] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span>{{ concept.name }}</span>
+                        <a href="{{ url_for('student_practice', concept_id=concept.id) }}" 
+                           class="btn btn-sm btn-outline-warning">
+                            <i class="fas fa-redo me-1"></i>
+                            Review
+                        </a>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Set user ID for dashboard refresh
+document.body.dataset.userId = '{{ current_user.id }}';
+
+// Initialize dashboard-specific features
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate progress bars
+    setTimeout(() => {
+        document.querySelectorAll('.progress-bar').forEach(bar => {
+            const width = bar.dataset.width || bar.style.width;
+            bar.style.width = '0%';
+            setTimeout(() => {
+                bar.style.width = width;
+            }, 100);
+        });
+    }, 500);
+});
+
+// Achievement functions
+function showAchievementDetails(id, name, description, date, points) {
+    document.getElementById('achievementName').textContent = name;
+    document.getElementById('achievementDescription').textContent = description;
+    document.getElementById('achievementPoints').textContent = points;
+    document.getElementById('achievementDate').textContent = date;
+    
+    const modal = new bootstrap.Modal(document.getElementById('achievementModal'));
+    modal.show();
+}
+
+function showAllAchievements() {
+    const modal = new bootstrap.Modal(document.getElementById('allAchievementsModal'));
+    modal.show();
+}
+</script>
+
+<!-- Achievement Details Modal -->
+<div class="modal fade" id="achievementModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i id="achievementIcon" class="fas fa-trophy me-2"></i>
+                    <span id="achievementName">Achievement</span>
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div class="text-center mb-3">
+                    <div class="achievement-badge-large">
+                        <i id="achievementIconLarge" class="fas fa-trophy fa-3x text-warning"></i>
+                    </div>
+                </div>
+                <p id="achievementDescription" class="text-center mb-3"></p>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <strong>Points Earned</strong>
+                        <div id="achievementPoints" class="h4 text-primary">0</div>
+                    </div>
+                    <div class="col-6">
+                        <strong>Date Earned</strong>
+                        <div id="achievementDate" class="h6 text-muted">-</div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- All Achievements Modal -->
+<div class="modal fade" id="allAchievementsModal" tabindex="-1">
+    <div class="modal-dialog modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">
+                    <i class="fas fa-trophy me-2"></i>
+                    All Achievements
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <div id="allAchievementsList">
+                    {% for student_achievement in data.achievements %}
+                    <div class="achievement-item d-flex align-items-center mb-3 p-3 border rounded">
+                        <div class="achievement-icon me-3">
+                            <i class="{{ student_achievement.achievement.badge_icon }} fa-2x" 
+                               style="color: {{ student_achievement.achievement.badge_color }}"></i>
+                        </div>
+                        <div class="flex-grow-1">
+                            <h6 class="mb-1">{{ student_achievement.achievement.name }}</h6>
+                            <p class="text-muted mb-1">{{ student_achievement.achievement.description }}</p>
+                            <small class="text-muted">
+                                Earned on {{ student_achievement.earned_date.strftime('%B %d, %Y') }} • 
+                                {{ student_achievement.achievement.points }} points
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

@@ -1,0 +1,209 @@
+{% extends "base.html" %}
+
+{% block title %}{{ subject.name }} - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="text-gradient">{{ subject.name }}</h1>
+                    <p class="lead text-muted">{{ subject.description }}</p>
+                </div>
+                <a href="{{ url_for('student_subjects') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Subjects
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-route me-2"></i>Learning Path</h4>
+                </div>
+                <div class="card-body">
+                    <div class="learning-path">
+                        {% if learning_path and learning_path|length > 0 %}
+                            {% for concept in learning_path %}
+                            <div class="learning-path-item {% if concept.id in progress_dict and progress_dict[concept.id].mastery_achieved %}completed{% elif concept.id in progress_dict %}current{% endif %}">
+                                <div class="d-flex justify-content-between align-items-start">
+                                    <div class="flex-grow-1">
+                                        <h5 class="mb-2">{{ concept.name }}</h5>
+                                        <p class="text-muted mb-2">{{ concept.description }}</p>
+                                        <small class="text-info">
+                                            <i class="fas fa-signal me-1"></i>
+                                            Difficulty Level: {{ concept.difficulty_level }}/5
+                                        </small>
+                                    </div>
+                                    <div class="text-end">
+                                        {% if concept.id in progress_dict %}
+                                            {% set progress = progress_dict[concept.id] %}
+                                            <div class="mastery-indicator {% if progress.mastery_achieved %}mastery-mastered{% elif progress.mastery_probability > 0.5 %}mastery-practiced{% elif progress.mastery_probability > 0.1 %}mastery-learning{% else %}mastery-not-started{% endif %}"></div>
+                                            <small class="d-block text-muted">{{ "%.0f"|format(progress.mastery_probability * 100) }}% mastery</small>
+                                            {% if progress.mastery_achieved %}
+                                                <span class="badge bg-success">Mastered</span>
+                                            {% else %}
+                                                <a href="{{ url_for('student_practice', concept_id=concept.id) }}" class="btn btn-sm btn-primary mt-2">
+                                                    <i class="fas fa-play me-1"></i>Practice
+                                                </a>
+                                            {% endif %}
+                                        {% else %}
+                                            <div class="mastery-indicator mastery-not-started"></div>
+                                            <small class="d-block text-muted">Not started</small>
+                                            <a href="{{ url_for('student_practice', concept_id=concept.id) }}" class="btn btn-sm btn-primary mt-2">
+                                                <i class="fas fa-play me-1"></i>Start
+                                            </a>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            {# Fallback: Show all concepts if learning path is empty #}
+                            {% set all_concepts = subject.concepts|list %}
+                            {% if all_concepts|length > 0 %}
+                                {% for concept in all_concepts %}
+                                <div class="learning-path-item {% if concept.id in progress_dict and progress_dict[concept.id].mastery_achieved %}completed{% elif concept.id in progress_dict %}current{% endif %}">
+                                    <div class="d-flex justify-content-between align-items-start">
+                                        <div class="flex-grow-1">
+                                            <h5 class="mb-2">{{ concept.name }}</h5>
+                                            <p class="text-muted mb-2">{{ concept.description }}</p>
+                                            <small class="text-info">
+                                                <i class="fas fa-signal me-1"></i>
+                                                Difficulty Level: {{ concept.difficulty_level }}/5
+                                            </small>
+                                        </div>
+                                        <div class="text-end">
+                                            {% if concept.id in progress_dict %}
+                                                {% set progress = progress_dict[concept.id] %}
+                                                <div class="mastery-indicator {% if progress.mastery_achieved %}mastery-mastered{% elif progress.mastery_probability > 0.5 %}mastery-practiced{% elif progress.mastery_probability > 0.1 %}mastery-learning{% else %}mastery-not-started{% endif %}"></div>
+                                                <small class="d-block text-muted">{{ "%.0f"|format(progress.mastery_probability * 100) }}% mastery</small>
+                                                {% if progress.mastery_achieved %}
+                                                    <span class="badge bg-success">Mastered</span>
+                                                {% else %}
+                                                    <a href="{{ url_for('student_practice', concept_id=concept.id) }}" class="btn btn-sm btn-primary mt-2">
+                                                        <i class="fas fa-play me-1"></i>Practice
+                                                    </a>
+                                                {% endif %}
+                                            {% else %}
+                                                <div class="mastery-indicator mastery-not-started"></div>
+                                                <small class="d-block text-muted">Not started</small>
+                                                <a href="{{ url_for('student_practice', concept_id=concept.id) }}" class="btn btn-sm btn-primary mt-2">
+                                                    <i class="fas fa-play me-1"></i>Start
+                                                </a>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            {% else %}
+                                <div class="alert alert-info">
+                                    <i class="fas fa-info-circle me-2"></i>
+                                    No concepts available for this subject yet.
+                                </div>
+                            {% endif %}
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <div class="stat-number">
+                        {% if learning_path and learning_path|length > 0 %}
+                            {% set total_concepts = learning_path|length %}
+                        {% else %}
+                            {% set total_concepts = subject.concepts|length %}
+                        {% endif %}
+                        {% set mastered_concepts = progress_dict.values()|selectattr('mastery_achieved')|list|length %}
+                        {{ "%.0f"|format((mastered_concepts / total_concepts * 100) if total_concepts > 0 else 0) }}%
+                    </div>
+                    <div class="stat-label">Subject Mastery</div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-trophy me-2"></i>Progress Overview</h5>
+                </div>
+                <div class="card-body">
+                    {% if learning_path and learning_path|length > 0 %}
+                        {% set total_concepts = learning_path|length %}
+                    {% else %}
+                        {% set total_concepts = subject.concepts|length %}
+                    {% endif %}
+                    
+                    {% set mastered_concepts = progress_dict.values()|selectattr('mastery_achieved')|list|length %}
+                    {% set learning_concepts = progress_dict.values()|rejectattr('mastery_achieved')|selectattr('mastery_probability', '>', 0.1)|list|length %}
+                    {% set not_started = [total_concepts - mastered_concepts - learning_concepts, 0]|max %}
+                    
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>Concepts Mastered</small>
+                            <small>{{ mastered_concepts }}/{{ total_concepts }}</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-success" style="width: {{ (mastered_concepts / total_concepts * 100) if total_concepts > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>Currently Learning</small>
+                            <small>{{ learning_concepts }}</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-warning" style="width: {{ (learning_concepts / total_concepts * 100) if total_concepts > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <small>Not Started</small>
+                            <small>{{ not_started }}</small>
+                        </div>
+                        <div class="progress">
+                            <div class="progress-bar bg-secondary" style="width: {{ (not_started / total_concepts * 100) if total_concepts > 0 else 0 }}%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-lightbulb me-2"></i>Learning Tips</h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Practice regularly for better retention
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Use hints when you're stuck
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Review mastered concepts periodically
+                        </li>
+                        <li class="mb-2">
+                            <i class="fas fa-check-circle text-success me-2"></i>
+                            Focus on prerequisites first
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+

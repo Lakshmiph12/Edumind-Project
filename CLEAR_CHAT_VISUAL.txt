@@ -1,0 +1,302 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                         CLEAR CHAT FEATURE - VISUAL GUIDE                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ CHAT WIDGET - BEFORE (No Clear Button)                                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+    ┌─────────────────────────────────────────────────┐
+    │ 🤖 EduMind AI Assistant              [X]        │ ← Header
+    ├─────────────────────────────────────────────────┤
+    │                                                 │
+    │  🤖 Hello! I'm EduMind AI...                   │
+    │                                                 │
+    │                      What is Python? 👤         │
+    │                                                 │
+    │  🤖 Python is a high-level...                  │
+    │                                                 │
+    ├─────────────────────────────────────────────────┤
+    │ Type your message...              [Send]        │
+    └─────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ CHAT WIDGET - AFTER (With Clear Button) ✅                                   │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+    ┌─────────────────────────────────────────────────┐
+    │ 🤖 EduMind AI Assistant         [🗑️] [X]       │ ← NEW: Clear button!
+    ├─────────────────────────────────────────────────┤
+    │                                                 │
+    │  🤖 Hello! I'm EduMind AI...                   │
+    │                                                 │
+    │                      What is Python? 👤         │
+    │                                                 │
+    │  🤖 Python is a high-level...                  │
+    │                                                 │
+    ├─────────────────────────────────────────────────┤
+    │ Type your message...              [Send]        │
+    └─────────────────────────────────────────────────┘
+                                          ↑
+                                    Trash icon added
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              USER FLOW                                       ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+STEP 1: User Clicks Trash Icon
+┌─────────────────────────────────────────────────┐
+│ 🤖 EduMind AI Assistant         [🗑️] [X]       │
+│                                   ↑              │
+│                              User clicks         │
+└─────────────────────────────────────────────────┘
+
+
+STEP 2: Confirmation Dialog Appears
+┌─────────────────────────────────────────────────┐
+│                                                 │
+│  ⚠️  Confirm                                    │
+│                                                 │
+│  Are you sure you want to clear the chat       │
+│  history? This will remove all messages from   │
+│  the current conversation.                     │
+│                                                 │
+│              [Cancel]    [OK]                   │
+│                                                 │
+└─────────────────────────────────────────────────┘
+
+
+STEP 3: Loading State (While Clearing)
+┌─────────────────────────────────────────────────┐
+│ 🤖 EduMind AI Assistant         [🗑️] [X]       │
+├─────────────────────────────────────────────────┤
+│                                                 │
+│                    ⏳                           │
+│                                                 │
+│           Clearing chat history...              │
+│                                                 │
+├─────────────────────────────────────────────────┤
+│ Type your message...              [Send]        │
+└─────────────────────────────────────────────────┘
+
+
+STEP 4: Success - Chat Cleared
+┌─────────────────────────────────────────────────┐
+│ 🤖 EduMind AI Assistant         [🗑️] [X]       │
+├─────────────────────────────────────────────────┤
+│                                                 │
+│  🤖 Hello! I'm EduMind AI, your learning       │
+│     assistant. How can I help you today?       │
+│                                                 │
+│                                                 │
+├─────────────────────────────────────────────────┤
+│ Type your message...              [Send]        │
+└─────────────────────────────────────────────────┘
+
+                    +
+        ┌───────────────────────────┐
+        │ ✅ Chat cleared!          │ ← Toast notification
+        │    (15 messages removed)  │    (top-right corner)
+        └───────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           TECHNICAL FLOW                                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND (JavaScript)                                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+    User clicks [🗑️]
+         ↓
+    clearChat() function called
+         ↓
+    Show confirmation dialog
+         ↓
+    User confirms
+         ↓
+    Show loading spinner
+         ↓
+    POST /api/chat/clear
+         ↓
+    Wait for response...
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ BACKEND (Flask)                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+    Receive POST /api/chat/clear
+         ↓
+    Check user is logged in
+         ↓
+    Get user_id from session
+         ↓
+    Query ChatMessage table
+         ↓
+    Delete messages for user
+         ↓
+    Commit to database
+         ↓
+    Return success response
+         ↓
+    {success: true, deleted_count: 15}
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND (Response Handling)                                                 │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+    Receive response
+         ↓
+    Clear chat messages div
+         ↓
+    Add welcome message
+         ↓
+    Reset chat history flag
+         ↓
+    Show success toast
+         ↓
+    "✅ Chat cleared! (15 messages removed)"
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                            CODE LOCATIONS                                    ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FILE: templates/base.html                                                    │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ LINE: ~120                                                                   │
+│                                                                              │
+│ <div class="chat-header">                                                   │
+│     <div class="d-flex align-items-center">                                 │
+│         <i class="fas fa-robot me-2"></i>                                   │
+│         <strong>EduMind AI Assistant</strong>                               │
+│     </div>                                                                  │
+│     <div class="d-flex align-items-center gap-2">                           │
+│         <button onclick="clearChat()" title="Clear chat history">           │
+│             <i class="fas fa-trash-alt"></i>  ← NEW BUTTON                  │
+│         </button>                                                           │
+│         <button onclick="toggleChat()" title="Close chat">                  │
+│             <i class="fas fa-times"></i>                                    │
+│         </button>                                                           │
+│     </div>                                                                  │
+│ </div>                                                                      │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FILE: static/js/main.js                                                      │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ LINE: ~End of file                                                           │
+│                                                                              │
+│ function clearChat() {                          ← NEW FUNCTION              │
+│     if (!confirm('Are you sure...')) return;                                │
+│     // Show loading                                                         │
+│     // Call API                                                             │
+│     fetch('/api/chat/clear', {method: 'POST'})                              │
+│     // Handle response                                                      │
+│     // Clear UI                                                             │
+│     // Show toast                                                           │
+│ }                                                                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FILE: routes.py                                                              │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ LINE: ~1165                                                                  │
+│                                                                              │
+│ @app.route('/api/chat/clear', methods=['POST']) ← NEW ENDPOINT              │
+│ def api_chat_clear():                                                       │
+│     # Check login                                                           │
+│     # Get user_id                                                           │
+│     # Delete messages                                                       │
+│     ChatMessage.query.filter_by(user_id=user_id).delete()                  │
+│     db.session.commit()                                                     │
+│     # Return success                                                        │
+│     return jsonify({success: True, deleted_count: X})                       │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FILE: static/css/style.css                                                   │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ LINE: ~After .chat-header                                                    │
+│                                                                              │
+│ .chat-header .btn-link:hover {                  ← NEW STYLES                │
+│     background: rgba(255, 255, 255, 0.1);                                   │
+│     border-radius: 4px;                                                     │
+│     transform: scale(1.1);                                                  │
+│ }                                                                           │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              FEATURES                                        ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+✅ Clear button in chat header (trash icon)
+✅ Confirmation dialog before clearing
+✅ Loading state while clearing
+✅ Success toast with message count
+✅ Error handling and feedback
+✅ Database integration (permanent deletion)
+✅ UI reset with welcome message
+✅ Hover effects on button
+✅ Keyboard accessible
+✅ Mobile responsive
+✅ Security checks (login required)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           TESTING CHECKLIST                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+□ Button appears in chat header
+□ Button has trash icon
+□ Hover shows tooltip "Clear chat history"
+□ Click shows confirmation dialog
+□ Cancel keeps messages
+□ OK clears messages
+□ Loading spinner appears
+□ Success toast shows with count
+□ Welcome message reappears
+□ Database messages deleted
+□ Can send new messages after clear
+□ Works on mobile
+□ Works in different browsers
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              SUMMARY                                         ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+WHAT WAS ADDED:
+• Clear chat button (🗑️) in header
+• clearChat() JavaScript function
+• /api/chat/clear backend endpoint
+• Confirmation dialog
+• Loading states
+• Success/error feedback
+• Database integration
+• CSS hover effects
+
+WHERE TO FIND IT:
+• Chat widget header (top-right)
+• Next to close button (X)
+• Visible when chat is open
+
+HOW TO USE:
+1. Open chat widget
+2. Click trash icon (🗑️)
+3. Confirm deletion
+4. Wait for success message
+
+RESULT:
+• All messages cleared from UI
+• All messages deleted from database
+• Welcome message restored
+• Ready for new conversation
+

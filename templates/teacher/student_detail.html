@@ -1,0 +1,265 @@
+{% extends "base.html" %}
+
+{% block title %}{{ student.first_name }} {{ student.last_name }} - Student Details{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="text-gradient">
+                        <i class="fas fa-user-graduate me-2"></i>
+                        {{ student.first_name }} {{ student.last_name }}
+                    </h1>
+                    <p class="lead text-muted">Student Performance Dashboard</p>
+                </div>
+                <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Overview Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <div class="stat-number">{{ data.overall_stats.total_concepts }}</div>
+                    <div class="stat-label">Total Concepts</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-trophy"></i>
+                    </div>
+                    <div class="stat-number">{{ data.overall_stats.mastered_concepts }}</div>
+                    <div class="stat-label">Mastered</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-info">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-number">{{ "%.0f"|format(data.overall_stats.mastery_percentage) }}%</div>
+                    <div class="stat-label">Mastery Rate</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-clock"></i>
+                    </div>
+                    <div class="stat-number">{{ data.weekly_stats.time_spent_minutes }}</div>
+                    <div class="stat-label">Minutes This Week</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Progress by Subject -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-chart-bar me-2"></i>Subject Progress</h4>
+                </div>
+                <div class="card-body">
+                    {% for subject, mastery in data.subject_mastery.items() %}
+                    <div class="mb-3">
+                        <div class="d-flex justify-content-between mb-1">
+                            <span class="fw-medium">{{ subject }}</span>
+                            <span class="text-muted">{{ "%.0f"|format(mastery * 100) }}%</span>
+                        </div>
+                        <div class="progress progress-lg">
+                            <div class="progress-bar 
+                                {% if mastery >= 0.8 %}bg-success
+                                {% elif mastery >= 0.6 %}bg-info
+                                {% elif mastery >= 0.4 %}bg-warning
+                                {% else %}bg-danger{% endif %}" 
+                                style="width: {{ mastery * 100 }}%">
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Recent Learning Sessions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-history me-2"></i>Recent Learning Sessions</h4>
+                </div>
+                <div class="card-body">
+                    {% if data.recent_sessions %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Date</th>
+                                    <th>Type</th>
+                                    <th>Questions</th>
+                                    <th>Accuracy</th>
+                                    <th>Duration</th>
+                                    <th>Hints Used</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for session in data.recent_sessions %}
+                                <tr>
+                                    <td>{{ session.start_time.strftime('%m/%d %H:%M') if session.start_time else 'N/A' }}</td>
+                                    <td>
+                                        <span class="badge 
+                                            {% if session.session_type == 'practice' %}bg-primary
+                                            {% elif session.session_type == 'assessment' %}bg-warning
+                                            {% else %}bg-info{% endif %}">
+                                            {{ session.session_type.title() }}
+                                        </span>
+                                    </td>
+                                    <td>{{ session.questions_attempted }}</td>
+                                    <td>
+                                        <span class="{% if session.calculate_accuracy() >= 80 %}text-success{% elif session.calculate_accuracy() >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                            {{ "%.0f"|format(session.calculate_accuracy()) }}%
+                                        </span>
+                                    </td>
+                                    <td>{{ session.get_duration_minutes() }} min</td>
+                                    <td>{{ session.hints_used }}</td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-inbox fa-3x mb-3"></i>
+                        <p>No learning sessions yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Info & Achievements -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-user me-2"></i>Student Information</h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <strong>Username:</strong> {{ student.username }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Email:</strong> {{ student.email }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Last Login:</strong> 
+                        {% if student.last_login %}
+                            {{ student.last_login.strftime('%m/%d/%Y %H:%M') }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Account Created:</strong> {{ student.created_at.strftime('%m/%d/%Y') }}
+                    </div>
+                    <div class="mb-3">
+                        <strong>Status:</strong> 
+                        <span class="badge {% if student.is_active %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if student.is_active %}Active{% else %}Inactive{% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Weekly Performance -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-calendar-week me-2"></i>This Week's Performance</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="border-end">
+                                <h4 class="text-primary">{{ data.weekly_stats.questions_attempted }}</h4>
+                                <small class="text-muted">Questions Attempted</small>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <h4 class="text-success">{{ data.weekly_stats.questions_correct }}</h4>
+                            <small class="text-muted">Correct Answers</small>
+                        </div>
+                    </div>
+                    <hr>
+                    <div class="text-center">
+                        <h3 class="{% if data.weekly_stats.accuracy_percentage >= 80 %}text-success{% elif data.weekly_stats.accuracy_percentage >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                            {{ "%.0f"|format(data.weekly_stats.accuracy_percentage) }}%
+                        </h3>
+                        <small class="text-muted">Weekly Accuracy</small>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Achievements -->
+            {% if data.achievements %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-medal me-2"></i>Recent Achievements</h5>
+                </div>
+                <div class="card-body">
+                    {% for student_achievement in data.achievements[:5] %}
+                    <div class="achievement-badge mb-2">
+                        <i class="{{ student_achievement.achievement.badge_icon }}"></i>
+                        {{ student_achievement.achievement.name }}
+                    </div>
+                    {% endfor %}
+                    {% if data.achievements|length > 5 %}
+                    <small class="text-muted">And {{ data.achievements|length - 5 }} more...</small>
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Concepts Needing Review -->
+            {% if data.review_concepts %}
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-redo me-2"></i>Needs Review</h5>
+                </div>
+                <div class="card-body">
+                    {% for concept in data.review_concepts[:5] %}
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="small">{{ concept.name }}</span>
+                        <span class="badge bg-warning">Review</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Add any student-specific JavaScript here
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize any charts or interactive elements
+    console.log('Student detail page loaded');
+});
+</script>
+{% endblock %}
+

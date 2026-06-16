@@ -1,0 +1,238 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                    EDUMIND AI CHATBOT - OLLAMA INTEGRATION                   ║
+║                              Complete Data Flow                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 1: USER INTERACTION (Frontend)                                         │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    User types: "What is Python?"
+         ↓
+    [Chat Widget UI] (templates/base.html)
+         ↓
+    JavaScript captures input (static/js/main.js)
+         ↓
+    sendChatMessage() function called
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 2: FRONTEND TO BACKEND (AJAX Request)                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    POST /api/chat/send
+    {
+        "message": "What is Python?"
+    }
+         ↓
+    [Flask Backend] (routes.py)
+         ↓
+    api_chat_send() function
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 3: BACKEND PROCESSING (routes.py)                                      │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    1. Validate user is logged in
+    2. Get user context (role, name, etc.)
+    3. Load recent chat history from database
+    4. Call llama_chat.generate_response()
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 4: LLAMA CHAT PROCESSING (llama_chat.py)                               │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    Original message: "What is Python?"
+         ↓
+    Add prefix: "answer in short: What is Python?"
+         ↓
+    Check if Ollama is available
+         ↓
+    ┌─────────────────────────────────────────┐
+    │ IF OLLAMA IS AVAILABLE:                 │
+    │   → Send to Ollama API                  │
+    │   → Get AI response                     │
+    │   → Return response                     │
+    └─────────────────────────────────────────┘
+         ↓
+    ┌─────────────────────────────────────────┐
+    │ IF OLLAMA IS NOT AVAILABLE:             │
+    │   → Use fallback responses              │
+    │   → Return rule-based answer            │
+    └─────────────────────────────────────────┘
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 5: OLLAMA API CALL (External Service)                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    POST http://localhost:11434/api/generate
+    {
+        "model": "llama3",
+        "prompt": "answer in short: What is Python?",
+        "stream": false
+    }
+         ↓
+    [Ollama Service] (Running on localhost:11434)
+         ↓
+    [Llama3 Model] (AI Processing)
+         ↓
+    Response: "Python is a high-level programming language..."
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 6: SAVE TO DATABASE (models.py)                                        │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    ChatMessage record created:
+    {
+        user_id: 1,
+        message: "What is Python?",
+        response: "Python is a high-level programming language...",
+        timestamp: 2024-12-04 10:30:00,
+        session_id: "chat_1"
+    }
+         ↓
+    Saved to edumind.db
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 7: RETURN TO FRONTEND (JSON Response)                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    {
+        "response": "Python is a high-level programming language...",
+        "timestamp": "2024-12-04T10:30:00",
+        "session_id": "chat_1"
+    }
+         ↓
+    JavaScript receives response
+         ↓
+    addChatMessage() displays in chat window
+
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│ STEP 8: USER SEES RESPONSE                                                  │
+└─────────────────────────────────────────────────────────────────────────────┘
+
+    [Chat Widget]
+    
+    👤 User: What is Python?
+    
+    🤖 AI: Python is a high-level programming language...
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              KEY COMPONENTS                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ FRONTEND (User Interface)                                                    │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ • templates/base.html        → Chat widget HTML structure                   │
+│ • static/css/style.css       → Chat widget styling                          │
+│ • static/js/main.js          → Chat widget JavaScript functions             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ BACKEND (Flask Application)                                                  │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ • routes.py                  → API endpoints (/api/chat/send)               │
+│ • llama_chat.py              → Ollama integration logic                     │
+│ • models.py                  → ChatMessage database model                   │
+│ • app.py                     → Flask application initialization             │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ EXTERNAL SERVICE (AI Processing)                                             │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ • Ollama                     → AI model server (localhost:11434)            │
+│ • Llama3                     → Language model for generating responses      │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ DATABASE (Persistence)                                                        │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ • edumind.db                 → SQLite database                              │
+│ • ChatMessage table          → Stores all chat conversations                │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                           IMPORTANT FEATURES                                 ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+✅ AUTOMATIC PREFIX
+   Every user message gets "answer in short: " prefix before sending to Ollama
+   
+✅ NO FILTERING
+   Ollama's response is sent directly to the user without modification
+   
+✅ FALLBACK SUPPORT
+   If Ollama is unavailable, rule-based responses are used automatically
+   
+✅ CHAT HISTORY
+   All conversations are saved in the database for future reference
+   
+✅ REAL-TIME UI
+   Typing indicators and smooth animations for better UX
+   
+✅ MULTI-USER SUPPORT
+   Works for all user roles: student, teacher, parent, admin
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                          CONFIGURATION OPTIONS                               ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+📝 Change Model:        llama_chat.py → self.model_name = "llama3"
+📝 Change URL:          llama_chat.py → self.ollama_url = "http://..."
+📝 Change Prefix:       llama_chat.py → prefixed_message = f"..."
+📝 Change Timeout:      llama_chat.py → timeout=30
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              ERROR HANDLING                                  ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Ollama Connection Error                                                      │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ → Automatically falls back to rule-based responses                          │
+│ → User still gets a response, just not from AI                              │
+│ → Error logged for debugging                                                │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Timeout Error                                                                │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ → Returns friendly message: "I'm taking a bit longer to think..."           │
+│ → User can try again                                                         │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│ Empty Response                                                               │
+├──────────────────────────────────────────────────────────────────────────────┤
+│ → Falls back to rule-based response                                         │
+│ → Ensures user always gets an answer                                        │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                  TESTING                                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+1. Test Ollama Connection:     python test_ollama.py
+2. Start Application:          python app.py
+3. Open Browser:               http://localhost:5000
+4. Login:                      student1 / password
+5. Click Chat Button:          Bottom-left corner
+6. Send Message:               Type and press Enter
+7. Verify Response:            Should get AI-generated answer
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                              END OF FLOW DIAGRAM                             ║
+╚══════════════════════════════════════════════════════════════════════════════╝

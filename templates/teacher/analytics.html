@@ -1,0 +1,378 @@
+{% extends "base.html" %}
+
+{% block title %}Class Analytics - EduMind AI{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="row">
+        <div class="col-12">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <div>
+                    <h1 class="text-gradient">
+                        <i class="fas fa-chart-line me-2"></i>
+                        Class Analytics
+                    </h1>
+                    <p class="lead text-muted">Comprehensive insights into student performance</p>
+                </div>
+                <a href="{{ url_for('teacher_dashboard') }}" class="btn btn-outline-primary">
+                    <i class="fas fa-arrow-left me-2"></i>Back to Dashboard
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Class Overview Stats -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-primary">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <div class="stat-number">{{ students|length }}</div>
+                    <div class="stat-label">Total Students</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-success">
+                        <i class="fas fa-user-check"></i>
+                    </div>
+                    <div class="stat-number">
+                        {% set active_count = students|selectattr('last_login')|list|length %}
+                        {{ active_count }}
+                    </div>
+                    <div class="stat-label">Active Students</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-info">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    <div class="stat-number">{{ subject_stats|length }}</div>
+                    <div class="stat-label">Subjects</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="card stat-card">
+                <div class="card-body text-center">
+                    <div class="stat-icon text-warning">
+                        <i class="fas fa-percentage"></i>
+                    </div>
+                    <div class="stat-number">
+                        {% set avg_mastery = (subject_stats.values()|map(attribute='percentage')|sum / subject_stats|length) if subject_stats else 0 %}
+                        {{ "%.0f"|format(avg_mastery) }}%
+                    </div>
+                    <div class="stat-label">Avg Class Mastery</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <!-- Subject Performance Chart -->
+        <div class="col-lg-8">
+            <div class="card">
+                <div class="card-header">
+                    <h4><i class="fas fa-chart-bar me-2"></i>Subject Performance Overview</h4>
+                </div>
+                <div class="card-body">
+                    <div class="chart-container">
+                        <canvas id="subjectChart" height="300"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Detailed Subject Statistics -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h4><i class="fas fa-table me-2"></i>Subject Mastery Details</h4>
+                </div>
+                <div class="card-body">
+                    {% if subject_stats %}
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>Subject</th>
+                                    <th>Total Concepts</th>
+                                    <th>Mastered</th>
+                                    <th>Mastery Rate</th>
+                                    <th>Progress</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for subject, stats in subject_stats.items() %}
+                                <tr>
+                                    <td>
+                                        <strong>{{ subject }}</strong>
+                                    </td>
+                                    <td>{{ stats.total }}</td>
+                                    <td>{{ stats.mastered }}</td>
+                                    <td>
+                                        <span class="{% if stats.percentage >= 80 %}text-success{% elif stats.percentage >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                            {{ "%.1f"|format(stats.percentage) }}%
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <div class="progress" style="height: 20px;">
+                                            <div class="progress-bar 
+                                                {% if stats.percentage >= 80 %}bg-success
+                                                {% elif stats.percentage >= 60 %}bg-warning
+                                                {% else %}bg-danger{% endif %}" 
+                                                style="width: {{ stats.percentage }}%">
+                                                {{ "%.0f"|format(stats.percentage) }}%
+                                            </div>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-chart-bar fa-3x mb-3"></i>
+                        <p>No subject data available yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Student Performance List -->
+        <div class="col-lg-4">
+            <div class="card">
+                <div class="card-header">
+                    <h5><i class="fas fa-users me-2"></i>Student Performance Ranking</h5>
+                </div>
+                <div class="card-body">
+                    {% if students %}
+                    <div class="list-group list-group-flush">
+                        {% for student in students %}
+                        <div class="list-group-item d-flex justify-content-between align-items-center px-0">
+                            <div>
+                                <h6 class="mb-1">{{ student.first_name }} {{ student.last_name }}</h6>
+                                <small class="text-muted">{{ student.username }}</small>
+                            </div>
+                            <div class="text-end">
+                                {% if student.last_login %}
+                                <span class="badge bg-success">Active</span>
+                                {% else %}
+                                <span class="badge bg-secondary">Inactive</span>
+                                {% endif %}
+                                <br>
+                                <a href="{{ url_for('teacher_student_detail', student_id=student.id) }}" class="btn btn-sm btn-outline-primary mt-1">
+                                    View Details
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                    {% else %}
+                    <div class="text-center text-muted py-4">
+                        <i class="fas fa-user-plus fa-3x mb-3"></i>
+                        <p>No students enrolled yet</p>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-tools me-2"></i>Quick Actions</h5>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <button class="btn btn-primary" onclick="exportReport()">
+                            <i class="fas fa-download me-2"></i>Export Report
+                        </button>
+                        <button class="btn btn-info" onclick="refreshData()">
+                            <i class="fas fa-sync me-2"></i>Refresh Data
+                        </button>
+                        <a href="{{ url_for('admin_content') }}" class="btn btn-outline-secondary">
+                            <i class="fas fa-cog me-2"></i>Manage Content
+                        </a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Performance Insights -->
+            <div class="card mt-4">
+                <div class="card-header">
+                    <h5><i class="fas fa-lightbulb me-2"></i>Insights & Recommendations</h5>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        <strong>Tip:</strong> Students with less than 60% mastery may need additional support.
+                    </div>
+                    
+                    {% if subject_stats %}
+                    {% set lowest_subject = subject_stats|dictsort(false, 'value.percentage')|first %}
+                    {% if lowest_subject[1].percentage < 50 %}
+                    <div class="alert alert-warning">
+                        <i class="fas fa-exclamation-triangle me-2"></i>
+                        <strong>Attention:</strong> {{ lowest_subject[0] }} needs focus - only {{ "%.0f"|format(lowest_subject[1].percentage) }}% mastery.
+                    </div>
+                    {% endif %}
+                    {% endif %}
+
+                    {% set inactive_students = students|rejectattr('last_login')|list|length %}
+                    {% if inactive_students > 0 %}
+                    <div class="alert alert-secondary">
+                        <i class="fas fa-user-clock me-2"></i>
+                        <strong>Note:</strong> {{ inactive_students }} student(s) haven't logged in recently.
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Subject Performance Chart
+document.addEventListener('DOMContentLoaded', function() {
+    const ctx = document.getElementById('subjectChart').getContext('2d');
+    
+    const subjectData = {
+        {% for subject, stats in subject_stats.items() %}
+        '{{ subject }}': {{ stats.percentage }},
+        {% endfor %}
+    };
+    
+    window.subjectChart = new Chart(ctx, {
+        type: 'bar',
+        data: {
+            labels: Object.keys(subjectData),
+            datasets: [{
+                label: 'Mastery Percentage',
+                data: Object.values(subjectData),
+                backgroundColor: function(context) {
+                    const value = context.parsed.y;
+                    if (value >= 80) return '#28a745';
+                    if (value >= 60) return '#ffc107';
+                    return '#dc3545';
+                },
+                borderRadius: 4,
+                borderSkipped: false,
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    max: 100,
+                    ticks: {
+                        callback: function(value) {
+                            return value + '%';
+                        }
+                    }
+                }
+            },
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    callbacks: {
+                        label: function(context) {
+                            return 'Mastery: ' + context.parsed.y.toFixed(1) + '%';
+                        }
+                    }
+                }
+            }
+        }
+    });
+    
+    // Auto-refresh every 60 seconds
+    setInterval(refreshData, 60000);
+});
+
+// Quick Actions
+function exportReport() {
+    // Implement report export functionality
+    alert('Export functionality would be implemented here');
+}
+
+function refreshData() {
+    // Refresh the analytics data in real-time
+    fetch('/api/teacher/analytics_data')
+        .then(response => response.json())
+        .then(data => {
+            if (data.error) {
+                console.error('Error refreshing data:', data.error);
+                return;
+            }
+            
+            // Update stat cards
+            updateStatCards(data);
+            
+            // Update chart
+            updateSubjectChart(data.subject_stats);
+            
+            // Show success notification
+            showNotification('Data refreshed successfully!', 'success');
+        })
+        .catch(error => {
+            console.error('Error refreshing data:', error);
+            showNotification('Failed to refresh data', 'error');
+        });
+}
+
+function updateStatCards(data) {
+    // Update the stat cards with new data
+    const statCards = document.querySelectorAll('.stat-number');
+    if (statCards[0]) statCards[0].textContent = data.total_students;
+    if (statCards[1]) statCards[1].textContent = data.active_students;
+    if (statCards[2]) statCards[2].textContent = data.subject_count;
+    if (statCards[3]) statCards[3].textContent = Math.round(data.avg_mastery) + '%';
+}
+
+function updateSubjectChart(subjectStats) {
+    // Update the chart with new data
+    if (window.subjectChart) {
+        const labels = Object.keys(subjectStats);
+        const data = labels.map(subject => subjectStats[subject].percentage);
+        
+        window.subjectChart.data.labels = labels;
+        window.subjectChart.data.datasets[0].data = data;
+        window.subjectChart.update();
+    }
+}
+
+function showNotification(message, type) {
+    const notification = document.createElement('div');
+    notification.className = `alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show position-fixed`;
+    notification.style.cssText = 'top: 20px; right: 20px; z-index: 9999; min-width: 300px;';
+    
+    notification.innerHTML = `
+        <i class="fas fa-${type === 'success' ? 'check-circle' : 'exclamation-triangle'} me-2"></i>
+        ${message}
+        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+    `;
+    
+    document.body.appendChild(notification);
+    
+    // Auto-remove after 3 seconds
+    setTimeout(() => {
+        if (notification.parentNode) {
+            notification.remove();
+        }
+    }, 3000);
+}
+</script>
+{% endblock %}
+

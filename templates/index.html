@@ -1,0 +1,291 @@
+{% extends "base.html" %}
+
+{% block title %}EduMind AI - Adaptive Tutoring System{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<div class="hero-section text-center">
+    <div class="container">
+        <h1 class="hero-title">
+            <i class="fas fa-brain me-3"></i>
+            EduMind AI
+        </h1>
+        <p class="hero-subtitle">
+            Intelligent Adaptive Tutoring System • Addressing Bloom's 2-Sigma Problem
+        </p>
+        <div class="row justify-content-center">
+            <div class="col-lg-8">
+                <p class="lead mb-4">
+                    Experience personalized learning powered by Bayesian Knowledge Tracing, 
+                    real-time adaptation, and explainable AI decisions. 
+                    Get the benefits of one-on-one tutoring at scale.
+                </p>
+                {% if not current_user %}
+                    <a href="{{ url_for('login') }}" class="btn btn-light btn-lg me-3">
+                        <i class="fas fa-sign-in-alt me-2"></i>
+                        Get Started
+                    </a>
+                    <a href="{{ url_for('register') }}" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-user-plus me-2"></i>
+                        Sign Up
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Features Section -->
+<div class="container">
+    <div class="row text-center mb-5">
+        <div class="col-12">
+            <h2 class="text-gradient mb-4">🚀 Cutting-Edge Features</h2>
+            <p class="lead text-muted">
+                Built with proven educational methodologies and modern AI techniques
+            </p>
+        </div>
+    </div>
+    
+    <div class="row g-4 mb-5">
+        <div class="col-md-6 col-lg-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-brain text-primary"></i>
+                    </div>
+                    <h5 class="card-title">Adaptive Learning Engine</h5>
+                    <p class="card-text">
+                        Powered by Bayesian Knowledge Tracing (BKT) and Item Response Theory (IRT) 
+                        for precise mastery estimation and question selection.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-lightbulb text-warning"></i>
+                    </div>
+                    <h5 class="card-title">Intelligent Hints</h5>
+                    <p class="card-text">
+                        Three-level progressive scaffolding system that provides just the right 
+                        amount of help without giving away the answer.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-chart-line text-success"></i>
+                    </div>
+                    <h5 class="card-title">Real-time Analytics</h5>
+                    <p class="card-text">
+                        Comprehensive dashboards for students, teachers, and parents with 
+                        actionable insights and progress visualization.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-eye text-info"></i>
+                    </div>
+                    <h5 class="card-title">Explainable AI</h5>
+                    <p class="card-text">
+                        Transparent decision-making with clear explanations for why 
+                        certain hints or questions are selected.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-users text-danger"></i>
+                    </div>
+                    <h5 class="card-title">Multi-Role Support</h5>
+                    <p class="card-text">
+                        Tailored experiences for students, teachers, parents, and administrators 
+                        with role-specific dashboards and features.
+                    </p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-md-6 col-lg-4">
+            <div class="card feature-card h-100">
+                <div class="card-body">
+                    <div class="feature-icon">
+                        <i class="fas fa-trophy text-warning"></i>
+                    </div>
+                    <h5 class="card-title">Achievement System</h5>
+                    <p class="card-text">
+                        Motivating badge system and progress tracking to keep learners 
+                        engaged and celebrating their successes.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Demo Accounts Section -->
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card bg-gradient-primary text-white">
+                <div class="card-header">
+                    <h4 class="mb-0">
+                        <i class="fas fa-play-circle me-2"></i>
+                        Try the Demo
+                    </h4>
+                </div>
+                <div class="card-body">
+                    <p class="card-text mb-4">
+                        Experience EduMind AI with pre-configured demo accounts. 
+                        Each role has sample data and realistic learning scenarios.
+                    </p>
+                    
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-user-graduate fa-2x mb-2"></i>
+                                <h6>Student (Aarav Sharma)</h6>
+                                <small>
+                                    <strong>Username:</strong> student1<br>
+                                    <strong>Password:</strong> password
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-chalkboard-teacher fa-2x mb-2"></i>
+                                <h6>Teacher (Prof. Meera Rao)</h6>
+                                <small>
+                                    <strong>Username:</strong> teacher1<br>
+                                    <strong>Password:</strong> password
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-users fa-2x mb-2"></i>
+                                <h6>Parent (Neha Sharma)</h6>
+                                <small>
+                                    <strong>Username:</strong> parent1<br>
+                                    <strong>Password:</strong> password
+                                </small>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="text-center">
+                                <i class="fas fa-user-shield fa-2x mb-2"></i>
+                                <h6>Admin</h6>
+                                <small>
+                                    <strong>Username:</strong> admin<br>
+                                    <strong>Password:</strong> password
+                                </small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="text-center mt-4">
+                        <a href="{{ url_for('login') }}" class="btn btn-light btn-lg">
+                            <i class="fas fa-sign-in-alt me-2"></i>
+                            Login to Demo
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Technical Details -->
+    <div class="row mt-5">
+        <div class="col-12">
+            <h3 class="text-center text-gradient mb-4">🔬 Technical Implementation</h3>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-code me-2"></i>
+                        Technology Stack
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fab fa-python text-primary me-2"></i> <strong>Backend:</strong> Python + Flask</li>
+                        <li><i class="fas fa-database text-success me-2"></i> <strong>Database:</strong> SQLite + SQLAlchemy ORM</li>
+                        <li><i class="fab fa-html5 text-danger me-2"></i> <strong>Frontend:</strong> HTML5, CSS3, JavaScript</li>
+                        <li><i class="fas fa-chart-bar text-info me-2"></i> <strong>Charts:</strong> Chart.js for visualizations</li>
+                        <li><i class="fab fa-bootstrap text-purple me-2"></i> <strong>UI:</strong> Bootstrap 5 + Custom CSS</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card h-100">
+                <div class="card-header">
+                    <h5 class="mb-0">
+                        <i class="fas fa-brain me-2"></i>
+                        AI Methodologies
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <ul class="list-unstyled">
+                        <li><i class="fas fa-project-diagram text-primary me-2"></i> <strong>BKT:</strong> Bayesian Knowledge Tracing</li>
+                        <li><i class="fas fa-question-circle text-success me-2"></i> <strong>IRT:</strong> Item Response Theory</li>
+                        <li><i class="fas fa-repeat text-warning me-2"></i> <strong>Spaced Repetition:</strong> Optimized review scheduling</li>
+                        <li><i class="fas fa-route text-info me-2"></i> <strong>FSM:</strong> Finite State Machines for learning paths</li>
+                        <li><i class="fas fa-eye text-danger me-2"></i> <strong>XAI:</strong> Explainable AI decisions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+// Add some interactive animations
+document.addEventListener('DOMContentLoaded', function() {
+    // Animate feature cards on scroll
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.style.opacity = '1';
+                entry.target.style.transform = 'translateY(0)';
+            }
+        });
+    });
+    
+    document.querySelectorAll('.feature-card').forEach(card => {
+        card.style.opacity = '0';
+        card.style.transform = 'translateY(20px)';
+        card.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+        observer.observe(card);
+    });
+    
+    // Add hover effects to demo account cards
+    document.querySelectorAll('.col-md-3').forEach(card => {
+        card.addEventListener('mouseenter', function() {
+            this.style.transform = 'scale(1.05)';
+        });
+        
+        card.addEventListener('mouseleave', function() {
+            this.style.transform = 'scale(1)';
+        });
+    });
+});
+</script>
+{% endblock %}
